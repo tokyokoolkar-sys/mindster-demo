@@ -526,3 +526,32 @@ def test_practice_fail_resets_the_pass_count_and_is_due_tomorrow():
 
 def test_remediation_needs_three_passes():
     assert REMEDIATED_AFTER == 3
+
+
+def test_conflict_note_shows_page_numbers_not_passage_ids(world):
+    # Seen live: the model names passages by id in conflict_note.
+    course_id = world.pack_a.course_id
+    quote_13 = "log(x) and ln(x) both mean the natural logarithm"
+    quote_20 = "writes log(x) for the base-10 logarithm"
+    id_13 = _passage_with(world.seed, course_id, 13, quote_13)
+    id_20 = _passage_with(world.seed, course_id, 20, quote_20)
+    world.harness.transport = ScriptedTransport(
+        text=StudyAnswer(
+            status="conflicting_sources",
+            answer_markdown="The notes disagree on log(x).",
+            claims=[
+                ClaimModel(statement="log is natural", passage_id=id_13, verbatim_quote=quote_13),
+                ClaimModel(statement="log is base 10", passage_id=id_20, verbatim_quote=quote_20),
+            ],
+            conflict_note=f"Passage {id_13} says base e, whereas passage {id_20} says base 10.",
+        ).model_dump_json()
+    )
+
+    response = world.client_a.post(
+        f"/api/courses/{course_id}/study/ask", json={"question": "log natural logarithm base-10"}
+    )
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["status"] == "conflicting_sources"
+    assert body["conflict_note"] == "Passage page 13 says base e, whereas passage page 20 says base 10."

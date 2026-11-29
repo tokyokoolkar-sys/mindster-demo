@@ -15,6 +15,8 @@ EMBED_DIM = 768
 EMBED_BATCH_SIZE = 100
 # One attempt plus one retry.
 ATTEMPTS = 2
+# Per HTTP call. Without it a stalled request (seen live: 504s under load) hangs the API worker forever.
+HTTP_TIMEOUT_MS = 30_000
 
 UNAVAILABLE_MESSAGE = "The AI service is unavailable right now. Try again in a minute."
 BUDGET_MESSAGE = "The project's AI budget for this period is used up."
@@ -36,7 +38,7 @@ class GenaiTransport:
     def _sdk(self) -> genai.Client:
         # Created on first use, so building the transport never touches the network.
         if self._client is None:
-            self._client = genai.Client(api_key=self._api_key)
+            self._client = genai.Client(api_key=self._api_key, http_options={"timeout": HTTP_TIMEOUT_MS})
         return self._client
 
     def generate_json(

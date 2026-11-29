@@ -23,6 +23,15 @@ def _query_embedder(llm: GeminiClient | None, user_id: str, course_id: str) -> Q
     return lambda text: llm.embed_query(user_id, course_id, text)
 
 
+def _pages_for_ids(text: str | None, pages: dict[str, int]) -> str | None:
+    # The model refers to passages by id (seen live); students see page numbers instead.
+    if text is None:
+        return None
+    for passage_id in sorted(pages, key=len, reverse=True):
+        text = text.replace(passage_id, f"page {pages[passage_id]}")
+    return text
+
+
 @router.post("/{course_id}/study/ask")
 def ask(
     body: AskRequest,
@@ -90,7 +99,7 @@ def ask(
             for claim in guarded.claims
         ],
         "dropped_count": len(guarded.dropped),
-        "conflict_note": guarded.conflict_note,
+        "conflict_note": _pages_for_ids(guarded.conflict_note, pages),
         "page_jump": guarded.page_jump,
         "evidence": [{"label": e.label, "passage_id": e.passage_id, "page_number": e.page_number} for e in evidence],
         "meta": meta,
