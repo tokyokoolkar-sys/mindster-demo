@@ -6,8 +6,10 @@ import sqlite_vec
 SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 
 
-def connect(db_path: str) -> sqlite3.Connection:
-    conn = sqlite3.connect(db_path)
+def connect(db_path: str, *, check_same_thread: bool = True) -> sqlite3.Connection:
+    # FastAPI may run a dependency and its endpoint on different worker threads; each request
+    # still uses its connection from one thread at a time.
+    conn = sqlite3.connect(db_path, check_same_thread=check_same_thread)
     # Extension loading stays on only for sqlite_vec.load; nothing else may load code.
     conn.enable_load_extension(True)
     sqlite_vec.load(conn)
