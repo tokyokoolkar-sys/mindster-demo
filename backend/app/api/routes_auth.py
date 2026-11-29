@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field, StringConstraints, field_validator
 from app.api.deps import SESSION_COOKIE, ConnDep, Settings, SettingsDep, UserDep, hash_session_token
 from app.db import repository
 from seeds.loader import load_calculus_pack
+from seeds.outline import has_outline, seed_outline
 
 router = APIRouter()
 
@@ -161,6 +162,9 @@ def demo_login(which: str, response: Response, conn: ConnDep, settings: Settings
     has_course = conn.execute("SELECT 1 FROM courses WHERE user_id = ? LIMIT 1", (user["id"],)).fetchone()
     if has_course is None:
         load_calculus_pack(conn, user_id=user["id"], data_root=settings.data_root)
+    first = conn.execute("SELECT id FROM courses WHERE user_id = ? ORDER BY created_at LIMIT 1", (user["id"],)).fetchone()
+    if first is not None and not has_outline(conn, user_id=user["id"], course_id=first["id"]):
+        seed_outline(conn, user_id=user["id"], course_id=first["id"])
     _start_session(conn, settings, response, user["id"])
     return _public_user(user)
 

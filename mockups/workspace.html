@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mindster: workspace mockup</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Three directions share one layout; only these variables change. */
+[data-theme="paper"]  { --bg:#efe9dc; --ink:#1d2433; --soft:#6d6a62; --card:#fbf8f1; --line:#d9d1bf; --pop:#e0542c; --ok:#3f7d4e; --c1:#d8cfbb; --c2:#1d2433; }
+[data-theme="chalk"]  { --bg:#22262a; --ink:#ece4d2; --soft:#9a958a; --card:#2c3136; --line:#3c4248; --pop:#ff7a3d; --ok:#9bd17a; --c1:#2a2f34; --c2:#d8ccb0; }
+[data-theme="signal"] { --bg:#0f1d22; --ink:#d7ebe8; --soft:#7a9a97; --card:#13262c; --line:#23414a; --pop:#ff6b5b; --ok:#4fe0c0; --c1:#12252b; --c2:#3fd1b5; }
+
+* { box-sizing:border-box; }
+html,body { margin:0; height:100%; }
+body { background:var(--bg); color:var(--ink); font:14px/1.5 Inter, system-ui, sans-serif; overflow:hidden; transition:background .6s, color .6s; }
+#field { position:fixed; inset:0; width:100vw; height:100vh; z-index:0; }
+.mono { font-family:"JetBrains Mono", monospace; font-size:11.5px; letter-spacing:.02em; color:var(--soft); }
+.serif { font-family:"Instrument Serif", serif; }
+
+/* Top bar: frosted pill */
+header { position:relative; z-index:2; display:flex; align-items:center; gap:18px; margin:14px 18px 0; padding:8px 10px 8px 18px;
+  background:color-mix(in srgb, var(--card) 72%, transparent); backdrop-filter:blur(14px) saturate(1.3); border-radius:999px;
+  box-shadow:0 1px 0 color-mix(in srgb, var(--ink) 8%, transparent), 0 10px 30px -18px #0006; }
+.brand { font-family:"Instrument Serif", serif; font-size:24px; line-height:1; }
+.brand i { color:var(--pop); }
+.crumbs { flex:1; }
+.themes { display:flex; gap:4px; background:color-mix(in srgb, var(--ink) 6%, transparent); padding:3px; border-radius:999px; }
+.themes button { border:0; background:transparent; color:var(--soft); font:500 12px Inter; padding:6px 12px; border-radius:999px; cursor:pointer; transition:.25s; }
+.themes button[aria-pressed="true"] { background:var(--card); color:var(--ink); box-shadow:0 1px 3px #0002; }
+
+/* Three panes */
+main { position:relative; z-index:1; display:grid; grid-template-columns:250px minmax(0,1fr) minmax(0,0.9fr); gap:16px; padding:16px 18px 18px; height:calc(100vh - 62px); }
+.pane { background:color-mix(in srgb, var(--card) 80%, transparent); backdrop-filter:blur(10px); border-radius:18px; box-shadow:0 18px 40px -28px #0008; display:flex; flex-direction:column; min-height:0; overflow:hidden; }
+.pane h2 { margin:0; padding:14px 16px 8px; font:500 11px "JetBrains Mono"; text-transform:uppercase; letter-spacing:.12em; color:var(--soft); display:flex; justify-content:space-between; }
+.tag { font:500 10px "JetBrains Mono"; padding:2px 7px; border-radius:99px; border:1px solid currentColor; text-transform:uppercase; letter-spacing:.06em; }
+.tag.working { color:var(--ok); } .tag.replay { color:var(--pop); } .tag.planned { color:var(--soft); }
+
+/* Sources */
+.src { margin:6px 12px; padding:12px; border-radius:12px; background:color-mix(in srgb, var(--ink) 4%, transparent); }
+.src b { display:block; font-weight:500; }
+.bar { height:4px; background:var(--line); border-radius:9px; margin-top:8px; overflow:hidden; }
+.bar i { display:block; height:100%; width:0; background:var(--pop); border-radius:9px; transition:width 1.4s cubic-bezier(.2,.8,.2,1); }
+.concepts { padding:4px 12px 12px; overflow:auto; }
+.concept { display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:8px; cursor:pointer; transition:.2s; }
+.concept:hover, .concept.on { background:color-mix(in srgb, var(--pop) 12%, transparent); }
+.concept .dot { width:7px; height:7px; border-radius:50%; background:var(--soft); transition:.3s; }
+.concept.on .dot { background:var(--pop); box-shadow:0 0 0 4px color-mix(in srgb, var(--pop) 25%, transparent); }
+.concept.gap .dot { background:var(--pop); animation:pulse 1.6s infinite; }
+
+/* Study */
+.thread { flex:1; overflow:auto; padding:6px 22px 12px; }
+.q { font-family:"Instrument Serif", serif; font-size:30px; line-height:1.1; margin:18px 0 14px; }
+.q i { color:var(--pop); }
+.answer { opacity:0; transform:translateY(10px); transition:opacity .5s, transform .7s cubic-bezier(.2,1.4,.4,1); }
+.answer.in { opacity:1; transform:none; }
+.answer p { margin:0 0 12px; font-size:15px; }
+.formula { margin:14px 0 18px; padding:16px 18px; border-radius:12px; background:color-mix(in srgb, var(--ink) 5%, transparent); font-size:20px; overflow:hidden; }
+.formula .katex { display:inline-block;  clip-path:inset(0 100% 0 0); transition:clip-path 1.3s cubic-bezier(.6,0,.2,1) .25s; }
+.answer.in .formula .katex { display:inline-block;  clip-path:inset(0 0 0 0); }
+.chip { display:inline-flex; align-items:center; gap:6px; border:0; cursor:pointer; font:500 12px Inter; color:var(--card); background:var(--ink);
+  padding:5px 11px 5px 8px; border-radius:99px; margin:2px 6px 2px 0; box-shadow:0 2px 0 color-mix(in srgb, var(--ink) 60%, #000); transition:transform .15s; }
+.chip:hover { transform:translateY(-1px); } .chip:active { transform:translateY(1px); box-shadow:none; }
+.chip b { background:var(--pop); color:#fff; border-radius:99px; padding:0 6px; font-weight:600; }
+.status { display:inline-flex; gap:8px; align-items:center; margin-bottom:12px; }
+.status .tag { color:var(--ok); }
+.footer { padding:8px 22px; border-top:1px solid var(--line); display:flex; justify-content:space-between; }
+.ask { display:flex; gap:8px; padding:12px 16px 16px; }
+.ask input { flex:1; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:12px; padding:11px 14px; font:14px Inter; outline:none; transition:.2s; }
+.ask input:focus { border-color:var(--pop); box-shadow:0 0 0 4px color-mix(in srgb, var(--pop) 18%, transparent); }
+.btn { border:0; cursor:pointer; font:600 13px Inter; padding:0 16px; border-radius:12px; background:var(--pop); color:#fff;
+  box-shadow:0 3px 0 color-mix(in srgb, var(--pop) 65%, #000); transition:transform .12s, box-shadow .12s; }
+.btn:active { transform:translateY(3px); box-shadow:none; }
+.btn.ghost { background:transparent; color:var(--ink); box-shadow:inset 0 0 0 1px var(--line); }
+
+/* PDF pane */
+.pdf { flex:1; overflow:auto; padding:8px 18px 24px; scroll-behavior:smooth; }
+.page { position:relative; background:#fffdf8; color:#222; border-radius:6px; padding:26px 30px; margin:0 auto 18px; max-width:440px; aspect-ratio:1/1.3;
+  box-shadow:0 1px 2px #0002, 0 14px 30px -20px #0007; font:12.5px/1.6 Georgia, serif; transition:transform .5s cubic-bezier(.2,1.4,.4,1); }
+.page h4 { margin:0 0 10px; font:600 15px Georgia; }
+.page .ln { height:7px; border-radius:4px; background:#e9e4d8; margin:9px 0; }
+.page .no { position:absolute; bottom:12px; right:16px; font:10px "JetBrains Mono"; color:#999; }
+.page.focus { transform:scale(1.015); }
+mark { background:linear-gradient(transparent 55%, color-mix(in srgb, var(--pop) 45%, transparent) 55%) no-repeat; background-size:0% 100%; color:inherit; transition:background-size 1s cubic-bezier(.6,0,.2,1) .4s; }
+.page.focus mark { background-size:100% 100%; }
+
+/* Citation beam */
+#beam { position:fixed; inset:0; pointer-events:none; z-index:5; width:100vw; height:100vh; }
+#beam path { fill:none; stroke:var(--pop); stroke-width:2; stroke-linecap:round; }
+
+/* Trace */
+.trace { margin-top:22px; padding:18px; border-radius:14px; background:color-mix(in srgb, var(--ink) 4%, transparent); display:none; }
+.trace.on { display:block; animation:rise .6s cubic-bezier(.2,1.4,.4,1); }
+.path { display:flex; align-items:center; margin:8px 0 18px; }
+.node { position:relative; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; flex:none; background:var(--card); box-shadow:inset 0 0 0 2px var(--line); font:600 12px "JetBrains Mono"; transition:.4s; }
+.node span { position:absolute; top:40px; left:50%; transform:translateX(-50%); white-space:nowrap; font:500 11px Inter; color:var(--soft); }
+.node.now { box-shadow:inset 0 0 0 2px var(--pop), 0 0 0 6px color-mix(in srgb, var(--pop) 18%, transparent); }
+.node.pass { background:var(--ok); color:var(--card); box-shadow:none; animation:boing .6s cubic-bezier(.2,1.8,.4,1); }
+.node.gap { background:radial-gradient(circle, var(--pop) 1.2px, transparent 1.6px) 0 0/5px 5px, var(--card); box-shadow:inset 0 0 0 2px var(--pop); color:var(--pop); animation:pulse 1.6s infinite; }
+.link { flex:1; height:2px; background:var(--line); position:relative; overflow:hidden; }
+.link i { position:absolute; inset:0; background:var(--pop); transform:scaleX(0); transform-origin:left; transition:transform .8s cubic-bezier(.6,0,.2,1); }
+.link.done i { transform:scaleX(1); }
+.check { margin-top:34px; display:flex; gap:8px; align-items:center; }
+.check .prompt { flex:1; }
+.check input { width:170px; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:10px; padding:9px 12px; font:13px "JetBrains Mono"; outline:none; }
+.check input.shake { animation:shake .35s; border-color:var(--pop); }
+
+/* Floating gap card, low right */
+.gapcard { position:fixed; right:28px; bottom:28px; z-index:6; width:330px; padding:20px 22px; border-radius:18px; background:var(--card);
+  box-shadow:0 30px 60px -20px #0009; transform:translateY(140%) rotate(3deg); transition:transform .9s cubic-bezier(.2,1.5,.4,1); }
+.gapcard.in { transform:none; }
+.gapcard h3 { margin:4px 0 6px; font:400 28px/1 "Instrument Serif"; } .gapcard h3 i { color:var(--pop); }
+.gapcard p { margin:0 0 14px; color:var(--soft); font-size:13px; }
+.gapcard .row { display:flex; gap:8px; } .gapcard .btn { padding:10px 14px; }
+
+@keyframes pulse { 50% { box-shadow:0 0 0 7px color-mix(in srgb, var(--pop) 0%, transparent), inset 0 0 0 2px var(--pop); } 0%,100% { box-shadow:0 0 0 0 color-mix(in srgb, var(--pop) 40%, transparent), inset 0 0 0 2px var(--pop); } }
+@keyframes boing { 0% { transform:scale(.6); } 100% { transform:none; } }
+@keyframes rise { from { opacity:0; transform:translateY(14px); } }
+@keyframes shake { 25% { transform:translateX(-5px); } 75% { transform:translateX(5px); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<canvas id="field" aria-hidden="true"></canvas>
+<svg id="beam" aria-hidden="true"><path d=""/></svg>
+
+<header>
+  <div class="brand">Mind<i>ster</i></div>
+  <div class="crumbs mono">Calculus I · MATH101 · source v1 ready</div>
+  <div class="themes" role="group" aria-label="Theme">
+    <button data-t="paper" aria-pressed="true">1 · Living graph paper</button>
+    <button data-t="chalk" aria-pressed="false">2 · Chalk &amp; ember</button>
+    <button data-t="signal" aria-pressed="false">3 · Signal</button>
+  </div>
+</header>
+
+<main>
+  <section class="pane" aria-label="Sources">
+    <h2>Sources <span class="tag working">Working</span></h2>
+    <div class="src"><b>calculus_i_notes.pdf</b><span class="mono">20 pages · 0 formulas flagged</span><div class="bar"><i id="up"></i></div></div>
+    <h2>Concepts <span class="mono">25</span></h2>
+    <div class="concepts" id="concepts"></div>
+  </section>
+
+  <section class="pane" aria-label="Study">
+    <div class="thread" id="thread">
+      <div class="q">How do I differentiate a <i>composite</i> function like f(g(x))?</div>
+      <div class="answer" id="answer">
+        <div class="status"><span class="tag">Supported</span><span class="mono">2 claims · 0 dropped</span></div>
+        <p>Use the chain rule: differentiate the outer function, keep the inner one unchanged, then multiply by the derivative of the inner function.</p>
+        <div class="formula" data-tex="\frac{d}{dx}\,f(g(x)) = f'(g(x))\cdot g'(x)"></div>
+        <p>In Leibniz notation, with <span data-tex="y=f(u),\ u=g(x)"></span>, the same rule reads <span data-tex="\tfrac{dy}{dx}=\tfrac{dy}{du}\cdot\tfrac{du}{dx}"></span>.</p>
+        <div><button class="chip" data-page="14"><b>p14</b> Chain rule statement</button><button class="chip" data-page="19"><b>p19</b> Leibniz form</button></div>
+
+        <div style="margin-top:18px"><button class="btn" id="testme" style="padding:11px 16px">Test my understanding →</button></div>
+
+        <div class="trace" id="trace">
+          <div class="mono">Problem · differentiate y = (3x + 1)² · your answer 2(3x+1) was not right, so we check what it rests on</div>
+          <div class="path" id="path"></div>
+          <div class="check" id="check">
+            <div class="prompt" id="prompt"></div>
+            <input id="ans" aria-label="Your answer" autocomplete="off">
+            <button class="btn" id="submit" style="padding:9px 14px">Check</button>
+            <button class="btn ghost" id="auto" style="padding:9px 12px" title="Fill in the demo answers">Play demo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer mono"><span id="tele">Live · gemini-3.5-flash-lite · 2.1 s · Rp 0.04</span><span>Mockup, fake data</span></div>
+    <form class="ask" onsubmit="event.preventDefault(); replay()">
+      <input placeholder="Ask about your course material…" aria-label="Question">
+      <button class="btn">Ask</button>
+    </form>
+  </section>
+
+  <section class="pane" aria-label="PDF viewer">
+    <h2>calculus_i_notes.pdf <span class="mono" id="pg">page 1 / 20</span></h2>
+    <div class="pdf" id="pdf"></div>
+  </section>
+</main>
+
+<aside class="gapcard" id="gapcard" aria-live="polite">
+  <span class="tag replay">Candidate gap</span>
+  <h3>Chain <i>rule</i></h3>
+  <p>Both prerequisite checks passed, and your answer matches a known slip: the inner derivative (×3) was dropped. This suggests, but does not prove, a gap. Evidence: page 14.</p>
+  <div class="mono" style="margin-bottom:12px">Practice · Differentiate y = (2x − 1)³</div>
+  <div class="row"><button class="btn">Save gap</button><button class="btn ghost" data-page="14">Open p14</button><button class="btn ghost" id="close">Not now</button></div>
+</aside>
+
+<script>
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (s) => document.querySelector(s);
+
+/* ---------- Fake content ---------- */
+const CONCEPTS = ["Functions","Limits","Continuity","Derivative definition","Power rule","Sum rule","Product rule","Quotient rule","Composite functions","Chain rule","Implicit differentiation","Exponential derivatives","Logarithm derivatives"];
+const pages = { 8:["Power rule","For any real n, the derivative of x^n is <mark>n·x^(n−1)</mark>."], 11:["Composite functions","A composite <mark>f(g(x)) applies g first, then f</mark>."],
+  14:["The chain rule","The chain rule differentiates a composite function. The rule is: <mark>d/dx [f(g(x))] = f'(g(x)) · g'(x)</mark>. In words: differentiate the outer, keep the inner, multiply by the inner derivative."],
+  19:["Source B · Leibniz notation","For y = f(u) with u = g(x), the rule is written <mark>dy/dx = dy/du · du/dx</mark>."] };
+const pdf = $("#pdf");
+for (let n = 1; n <= 20; n++) {
+  const [h, t] = pages[n] || ["Section " + n, ""];
+  pdf.insertAdjacentHTML("beforeend", `<div class="page" id="page${n}"><h4>${h}</h4>${t ? `<p>${t}</p>` : ""}${'<div class="ln"></div>'.repeat(t ? 8 : 12)}<span class="no">${n}</span></div>`);
+}
+$("#concepts").innerHTML = CONCEPTS.map((c, i) => `<div class="concept${c==="Chain rule"?" on":""}" data-i="${i}" tabindex="0"><span class="dot"></span>${c}</div>`).join("");
+
+function renderTex() {
+  document.querySelectorAll("[data-tex]").forEach(el => {
+    if (window.katex) katex.render(el.dataset.tex, el, { throwOnError:false });
+    else el.innerHTML = `<span class="katex">${el.dataset.tex.replace(/\\t?frac\{([^}]*)\}\{([^}]*)\}/g, "$1/$2").replace(/\\cdot/g, "·").replace(/\\[, ]/g, " ")}</span>`;
+  });
+}
+addEventListener("load", () => {
+  try { renderTex(); } catch (e) { console.warn(e); }
+  $("#up").style.width = "100%";
+  setTimeout(() => $("#answer").classList.add("in"), reduced ? 0 : 700);
+});
+function replay() { const a = $("#answer"); a.classList.remove("in"); void a.offsetWidth; setTimeout(() => a.classList.add("in"), 300); }
+
+/* ---------- Citation beam: chip → page ---------- */
+const beam = $("#beam path");
+function jump(btn, n) {
+  const page = $("#page" + n);
+  document.querySelectorAll(".page.focus").forEach(p => p.classList.remove("focus"));
+  pdf.scrollTo({ top: page.offsetTop - pdf.offsetTop - 8, behavior: reduced ? "auto" : "smooth" });
+  $("#pg").textContent = `page ${n} / 20`;
+  setTimeout(() => page.classList.add("focus"), reduced ? 0 : 450);
+  if (reduced) return;
+  const a = btn.getBoundingClientRect(), b = pdf.getBoundingClientRect();
+  const x1 = a.right, y1 = a.top + a.height / 2, x2 = b.left + 30, y2 = b.top + 60;
+  beam.setAttribute("d", `M${x1},${y1} C${x1 + 120},${y1} ${x2 - 120},${y2} ${x2},${y2}`);
+  const L = beam.getTotalLength();
+  beam.animate([{ strokeDasharray:`0 ${L}`, opacity:1 }, { strokeDasharray:`${L} ${L}`, opacity:1, offset:.55 }, { strokeDasharray:`${L} ${L}`, opacity:0 }], { duration:1300, easing:"cubic-bezier(.6,0,.2,1)", fill:"forwards" });
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-page]"); if (b) jump(b, +b.dataset.page); });
+
+/* ---------- Trace stepper ---------- */
+const STEPS = [
+  { name:"Composite functions", prompt:"If f(u) = u² and g(x) = 3x + 1, what is the inner function g(x)?", ok:["3x+1"], demo:"3x+1", focus:8 },
+  { name:"Power rule", prompt:"Differentiate x with respect to x, then 3x + 1. What is d/dx (3x + 1)?", ok:["3"], demo:"3", focus:4 },
+  { name:"Chain rule", prompt:"Now differentiate y = (3x + 1)².", ok:["6(3x+1)","18x+6"], demo:"2(3x+1)", focus:9 },
+];
+let step = 0;
+function drawPath() {
+  $("#path").innerHTML = STEPS.map((s, i) => `${i ? `<div class="link" id="l${i}"><i></i></div>` : ""}<div class="node" id="n${i}">${i + 1}<span>${s.name}</span></div>`).join("");
+}
+function show() {
+  document.querySelectorAll(".node").forEach((n, i) => n.classList.toggle("now", i === step));
+  $("#prompt").textContent = STEPS[step].prompt;
+  $("#ans").value = ""; $("#ans").focus({ preventScroll:true });
+  setConcept(STEPS[step].focus);
+}
+$("#testme").onclick = () => { step = 0; drawPath(); $("#trace").classList.add("on"); $("#check").style.display = "flex"; show(); $("#trace").scrollIntoView({ behavior:"smooth", block:"center" }); };
+function submit() {
+  const v = $("#ans").value.replace(/\s/g, ""); if (!v) return;
+  const s = STEPS[step], node = $("#n" + step);
+  node.classList.remove("now");
+  if (s.ok.includes(v)) {
+    node.classList.add("pass"); node.firstChild.textContent = "✓";
+    if (++step < STEPS.length) { $("#l" + step).classList.add("done"); setTimeout(show, reduced ? 0 : 650); }
+  } else if (step < STEPS.length - 1) {
+    $("#ans").classList.add("shake"); setTimeout(() => $("#ans").classList.remove("shake"), 400); node.classList.add("now");
+  } else {
+    node.classList.add("gap"); node.firstChild.textContent = "!";
+    $("#check").style.display = "none";
+    document.querySelectorAll(".concept")[9].classList.add("gap");
+    setTimeout(() => $("#gapcard").classList.add("in"), reduced ? 0 : 500);
+  }
+}
+$("#submit").onclick = submit;
+$("#ans").onkeydown = e => { if (e.key === "Enter") submit(); };
+$("#auto").onclick = async function play() {
+  for (const ch of STEPS[step].demo) { $("#ans").value += ch; await new Promise(r => setTimeout(r, reduced ? 0 : 90)); }
+  submit();
+  if (step < STEPS.length && !$("#gapcard").classList.contains("in")) setTimeout(play, reduced ? 0 : 900);
+};
+$("#close").onclick = () => $("#gapcard").classList.remove("in");
+
+/* ---------- Themes ---------- */
+document.querySelectorAll(".themes button").forEach(b => b.onclick = () => {
+  document.documentElement.dataset.theme = b.dataset.t;
+  document.querySelectorAll(".themes button").forEach(x => x.setAttribute("aria-pressed", x === b));
+});
+document.querySelectorAll(".concept").forEach(c => c.onclick = () => setConcept(+c.dataset.i));
+
+/* ---------- Background: ordered-dither curve field at device pixels (WebGL) ---------- */
+const cv = $("#field"), gl = cv.getContext("webgl", { antialias:false, premultipliedAlpha:false });
+const VS = "attribute vec2 p; void main(){ gl_Position = vec4(p,0.,1.); }";
+const FS = `precision highp float;
+uniform vec2 res; uniform float t, dpr, from_, to_, mixv, mode; uniform vec3 c1, c2, c3;
+float curve(float k, float x){                // one curve per concept family
+  if (k < .5) return 0.35*sin(3.0*x + t*.4);                       // generic wave
+  if (k < 1.5) return 0.5*x*x - .4;                                // power rule
+  if (k < 2.5) return 0.45*sin(2.2*x+.6*sin(1.7*x + t*.5));        // composite
+  return 0.12*pow(1.3*x+.9,2.) - .55; }                            // chain rule
+float bayer(vec2 p){ int x=int(mod(p.x,4.)), y=int(mod(p.y,4.));
+  float m[16]; m[0]=0.;m[1]=8.;m[2]=2.;m[3]=10.;m[4]=12.;m[5]=4.;m[6]=14.;m[7]=6.;m[8]=3.;m[9]=11.;m[10]=1.;m[11]=9.;m[12]=15.;m[13]=7.;m[14]=13.;m[15]=5.;
+  for(int i=0;i<16;i++){ if(i==y*4+x) return (m[i]+.5)/16.; } return .5; }
+void main(){
+  vec2 uv = (gl_FragCoord.xy - .5*res)/res.y * 2.;
+  float x = uv.x*1.2;
+  float y = mix(curve(from_, x), curve(to_, x), smoothstep(0.,1.,mixv));
+  float d = abs(uv.y - y);
+  float glow = exp(-d*d*28.) * .9 + exp(-d*7.)*.25;
+  float grid = 0.;
+  if (mode > .5) { vec2 g = abs(fract(gl_FragCoord.xy/(26.*dpr))-.5); grid = step(.485, max(g.x,g.y))*.10; }
+  if (mode > 1.5) glow += .06*sin(gl_FragCoord.y/dpr*1.4 + t*3.)*.5;          // scanlines (Signal)
+  float tone = clamp(glow*.85 + grid + .04*sin(uv.x*2.+t*.3), 0., 1.);
+  float th = bayer(gl_FragCoord.xy);                                          // 1 cell = 1 device pixel
+  vec3 col = tone > th ? (tone > .62 ? c3 : c2) : c1;
+  gl_FragColor = vec4(col, 1.);
+}`;
+function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+const U = n => gl.getUniformLocation(prog, n);
+const hex = h => [1,3,5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+let fromK = 3, toK = 3, mixStart = 0;
+function family(i) { return i === 9 ? 3 : i === 8 ? 2 : i === 4 ? 1 : 0; }
+function setConcept(i) {
+  document.querySelectorAll(".concept").forEach((c, j) => c.classList.toggle("on", j === i));
+  const k = family(i); if (k === toK) return; fromK = toK; toK = k; mixStart = performance.now();
+}
+function resize() { const d = devicePixelRatio || 1; cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); gl.viewport(0, 0, cv.width, cv.height); }
+addEventListener("resize", resize); resize();
+function frame(now) {
+  const cs = getComputedStyle(document.documentElement), th = document.documentElement.dataset.theme;
+  const c1 = hex(cs.getPropertyValue("--c1").trim()), c2 = hex(cs.getPropertyValue("--bg").trim()), c3 = hex(cs.getPropertyValue("--c2").trim());
+  // shadow = page bg-ish, mid = bg, highlight = curve colour; pop is kept for UI
+  gl.uniform2f(U("res"), cv.width, cv.height); gl.uniform1f(U("t"), reduced ? 0 : now / 1000); gl.uniform1f(U("dpr"), devicePixelRatio || 1);
+  gl.uniform1f(U("from_"), fromK); gl.uniform1f(U("to_"), toK); gl.uniform1f(U("mixv"), Math.min(1, (now - mixStart) / 1400));
+  gl.uniform1f(U("mode"), th === "paper" ? 1 : th === "signal" ? 2 : 0);
+  gl.uniform3fv(U("c1"), c2); gl.uniform3fv(U("c2"), c1); gl.uniform3fv(U("c3"), c3);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

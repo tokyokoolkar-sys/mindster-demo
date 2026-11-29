@@ -1,0 +1,1815 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coursebase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ui:'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --serif:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --bg:#f3f4f8;--panel:#fff;--panel2:#eceef4;--line:#dcdfe8;--line2:#e8eaf0;
+  --ink:#15172a;--ink2:#474c63;--ink3:#7a7f96;
+  --acc:#2d3dbd;--acc-ink:#fff;
+  --acc-soft:color-mix(in srgb,var(--acc) 11%,var(--panel));
+  --acc-line:color-mix(in srgb,var(--acc) 35%,var(--panel));
+  --hl:#ffe45c;--hl-soft:#fff3b0;--hl-ink:#3b3000;
+  --ok:#14774a;--ok-soft:#dcf2e6;--bad:#b3261e;--bad-soft:#fbe3e0;--warn:#8a5700;--warn-soft:#fcefcd;
+  --official:#2d3dbd;--older:#b26a00;--personal:#0f7b6c;--gapc:#c2415c;
+  --note-font:var(--serif);--fs:17px;--measure:68ch;
+  --shadow:0 1px 2px rgba(20,23,42,.06),0 8px 24px rgba(20,23,42,.08);
+}
+:root[data-theme=dark]{
+  --bg:#0e1019;--panel:#161926;--panel2:#1c2030;--line:#2b3046;--line2:#222638;
+  --ink:#e7e9f4;--ink2:#a8adc4;--ink3:#7b8199;--acc-ink:#0e1019;
+  --hl:#e9cf3f;--hl-soft:#3a3412;--hl-ink:#fff3b0;
+  --ok:#5fd39b;--ok-soft:#173a2b;--bad:#ff8f87;--bad-soft:#41201e;--warn:#f0c15a;--warn-soft:#3d3015;
+  --official:#9aa6ff;--older:#f0a94a;--personal:#4fd1bd;--gapc:#ff7d9b;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--ui);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
+#app{height:100vh;overflow:hidden}
+.ic{flex:none;display:block}
+.sr{position:absolute;left:-9999px}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px;border:2px solid transparent;background-clip:content-box}
+
+/* buttons & chips */
+.btn{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:9px;border:1px solid var(--line);background:var(--panel);font-weight:560;white-space:nowrap}
+.btn:hover{background:var(--panel2)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sm{height:28px;padding:0 10px;font-size:13px;border-radius:8px}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--panel2)}
+.ib{width:30px;height:30px;border-radius:8px;display:inline-grid;place-items:center;color:var(--ink2)}
+.ib:hover{background:var(--panel2);color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:99px;font-size:12px;font-weight:560;background:var(--panel2);color:var(--ink2);white-space:nowrap}
+.chip.official{background:color-mix(in srgb,var(--official) 14%,var(--panel));color:var(--official)}
+.chip.older{background:color-mix(in srgb,var(--older) 16%,var(--panel));color:var(--older)}
+.chip.personal{background:color-mix(in srgb,var(--personal) 14%,var(--panel));color:var(--personal)}
+.chip.new{background:var(--hl);color:#3b3000}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.acc{background:var(--acc-soft);color:var(--acc)}
+.chip.btnlike{cursor:pointer}
+.chip.btnlike:hover{filter:brightness(.96)}
+.dot{width:7px;height:7px;border-radius:99px;background:var(--ok);display:inline-block;flex:none}
+.dot.sp{animation:sp 1s linear infinite;background:var(--acc)}
+@keyframes sp{50%{opacity:.25}}
+.muted{color:var(--ink3)}
+.inp{height:34px;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:0 11px;width:100%}
+textarea.inp{height:auto;padding:10px 12px;resize:vertical;line-height:1.5}
+.inp:focus{outline:2px solid var(--acc);outline-offset:-1px;border-color:transparent}
+.ren{height:26px;border:1px solid var(--acc);border-radius:6px;padding:0 6px;background:var(--panel);width:100%;font-weight:inherit}
+
+/* ===== HOME ===== */
+.hm{height:100vh;overflow:auto}
+.hm-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:12px 32px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line2)}
+.logo{display:flex;gap:10px;align-items:center;font-weight:720;font-size:18px;letter-spacing:-.01em}
+.logo i{width:28px;height:28px;border-radius:9px;background:var(--acc);display:grid;place-items:center;color:var(--acc-ink)}
+.sbox{position:relative;flex:1;max-width:440px;margin:0 auto 0 28px}
+.sbox .ic{position:absolute;left:11px;top:8px;color:var(--ink3)}
+.sbox input{padding-left:36px}
+.avatar{width:32px;height:32px;border-radius:99px;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center;font-weight:700;font-size:13px}
+.hm-wrap{max-width:1200px;margin:0 auto;padding:34px 32px 90px}
+.hm-title{font-size:32px;font-weight:720;letter-spacing:-.025em;margin:0 0 6px}
+.lead{margin:0;color:var(--ink2);max-width:62ch;font-size:15.5px}
+.syncline{display:flex;align-items:center;gap:10px;margin-top:16px;padding:10px 14px;border:1px solid var(--line);background:var(--panel);border-radius:12px;width:fit-content;max-width:100%;flex-wrap:wrap}
+.syncline b{font-weight:640}
+.tools{display:flex;gap:10px;align-items:center;margin:26px 0 4px;flex-wrap:wrap}
+.tools .sp{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--panel)}
+.seg button{height:32px;padding:0 11px;color:var(--ink2);display:inline-flex;align-items:center;gap:6px}
+.seg button.on{background:var(--acc-soft);color:var(--acc);font-weight:600}
+.sel{height:34px;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:0 10px}
+.sec{margin-top:26px;border-radius:14px}
+.sec.dropt{outline:2px dashed var(--acc);outline-offset:6px}
+.sec-h{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.sec-h h2{font-size:16px;font-weight:660;margin:0;letter-spacing:-.005em}
+.sec-h .n{color:var(--ink3);font-size:13px;margin-left:4px}
+.sec-h .tg{display:inline-flex;align-items:center;gap:4px;border-radius:8px;padding:3px 6px 3px 2px}
+.sec-h .tg:hover{background:var(--panel2)}
+.sec-h .tg .ic{transition:transform .15s}
+.sec-h .tg.c .ic{transform:rotate(-90deg)}
+.sec-h .sp{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:16px}
+.card{position:relative;border-radius:16px;background:var(--panel);border:1px solid var(--line);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:box-shadow .15s,transform .15s}
+.card:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+.card.dropt{outline:2px dashed var(--acc);outline-offset:3px}
+.card.drag{opacity:.45}
+.cover{height:118px;position:relative;color:#fff;overflow:hidden}
+.cover svg{position:absolute;inset:0;width:100%;height:100%}
+.cover .ico{position:absolute;left:14px;bottom:12px;font-size:28px;background:rgba(255,255,255,.2);width:48px;height:48px;border-radius:14px;display:grid;place-items:center;backdrop-filter:blur(2px)}
+.cover .mb{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:99px;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.18);opacity:0;transition:opacity .15s}
+.card:hover .mb,.card .mb:focus-visible{opacity:1}
+.card .bd{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px}
+.card h3{margin:0;font-size:16px;font-weight:650;letter-spacing:-.005em;line-height:1.25}
+.card .meta{color:var(--ink3);font-size:13px}
+.bar{height:5px;border-radius:99px;background:var(--line2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.card .foot{display:flex;align-items:center;gap:8px;margin-top:2px;font-size:12.5px;color:var(--ink3);flex-wrap:wrap}
+.card.add{border:1.5px dashed var(--line);background:transparent;align-items:center;justify-content:center;min-height:226px;color:var(--ink2);gap:8px;text-align:center;padding:16px}
+.card.add:hover{background:var(--panel);transform:none}
+.card.add .plus{width:44px;height:44px;border-radius:99px;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center}
+.list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.lrow{display:grid;grid-template-columns:44px minmax(0,1fr) 150px 120px 130px 34px;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line2);cursor:pointer}
+.lrow:first-child{border-top:0}
+.lrow:hover{background:var(--panel2)}
+.lrow.dropt{outline:2px dashed var(--acc);outline-offset:-2px}
+.lrow .li{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:20px;color:#fff}
+.lrow .t{font-weight:620;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow .c{color:var(--ink3);font-size:13px}
+.empty-sec{border:1.5px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--ink3)}
+
+/* ===== WORKSPACE ===== */
+.ws{display:grid;grid-template-columns:48px var(--lw) minmax(0,1fr) var(--rw);grid-template-rows:minmax(0,1fr) 28px;height:100vh;background:var(--bg)}
+.ribbon{grid-column:1;grid-row:1;background:var(--panel2);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0}
+.ribbon .ib{width:36px;height:36px;border-radius:10px}
+.ribbon .ib.on{background:var(--acc-soft);color:var(--acc)}
+.ribbon .sp{flex:1}
+.left{grid-column:2;grid-row:1;background:var(--panel2);border-right:1px solid var(--line);overflow:hidden;min-width:0}
+.right{grid-column:4;grid-row:1;background:var(--panel);border-left:1px solid var(--line);overflow:hidden;min-width:0}
+.left>div,.right>div{width:268px;height:100%;display:flex;flex-direction:column}
+.right>div{width:356px}
+.center{grid-column:3;grid-row:1;display:flex;flex-direction:column;min-width:0;background:var(--panel)}
+.status{grid-column:1/-1;grid-row:2;display:flex;align-items:center;gap:14px;padding:0 14px;border-top:1px solid var(--line);background:var(--panel2);font-size:12px;color:var(--ink3);overflow:hidden;white-space:nowrap}
+.status .sp{flex:1}
+.status b{color:var(--ink2);font-weight:600}
+.ex-h{display:flex;align-items:center;gap:6px;padding:10px 10px 8px 14px}
+.ex-h .nm{font-weight:680;font-size:14.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:8px;text-align:left}
+.ex-sync{margin:0 10px 8px;display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:12.5px;color:var(--ink2)}
+.ex-sync .sp{flex:1}.ex-sync span{white-space:nowrap}.ex-sync .btn{padding:0 8px}
+.tree{flex:1;overflow:auto;padding:0 6px 14px}
+.fold{display:flex;align-items:center;gap:4px;height:30px;padding:0 4px 0 2px;border-radius:8px;cursor:pointer;font-weight:620;font-size:13.5px;color:var(--ink)}
+.fold:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.fold .chev{width:18px;display:grid;place-items:center;color:var(--ink3);transition:transform .15s}
+.fold.c .chev{transform:rotate(-90deg)}
+.fold .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.fold .acts{display:none;gap:0}
+.fold:hover .acts{display:flex}
+.fold .ib{width:24px;height:24px}
+.fold.on{background:var(--acc-soft);color:var(--acc)}
+.tr{display:flex;align-items:center;gap:7px;height:29px;margin-left:20px;padding:0 6px 0 8px;border-radius:8px;cursor:pointer;color:var(--ink2);font-size:13.5px;position:relative}
+.tr:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.tr.on{background:var(--panel);box-shadow:0 0 0 1px var(--line);color:var(--ink)}
+.tr .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tr .ic{color:var(--ink3)}
+.tr.pack .ic{color:#b88a00}
+.tr.gap .ic{color:var(--gapc)}
+.tr .rd{width:6px;height:6px;border-radius:99px;flex:none}
+.tr .rd.official{background:var(--official)}.tr .rd.older{background:var(--older)}.tr .rd.personal{background:var(--personal)}
+.tr .nw{width:7px;height:7px;border-radius:99px;background:var(--hl);box-shadow:0 0 0 1.5px #b9a000;flex:none}
+.tr .pc{font-size:11.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.wait{margin-left:24px;padding:4px 8px 8px;font-size:12.5px;color:var(--ink3);display:flex;gap:7px;align-items:flex-start}
+.tabs{display:flex;height:40px;background:var(--panel2);border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
+.tab{display:flex;align-items:center;gap:7px;padding:0 6px 0 13px;min-width:0;max-width:240px;border-right:1px solid var(--line);color:var(--ink2);cursor:pointer;font-size:13.5px;flex:none}
+.tab.on{background:var(--panel);color:var(--ink);font-weight:580;box-shadow:inset 0 2px 0 var(--acc)}
+.tab .tt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab .x{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:var(--ink3)}
+.tab .x:hover{background:var(--panel2);color:var(--ink)}
+.tab .ic{color:var(--ink3)}
+.pane{flex:1;overflow:auto;position:relative}
+.pane.graph{overflow:hidden}
+
+/* note */
+.note{max-width:calc(var(--measure) + 96px);margin:0 auto;padding:30px 48px 90px}
+.crumbs{font-size:13px;color:var(--ink3);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.crumbs a{cursor:pointer}.crumbs a:hover{color:var(--acc)}
+.note h1{font-family:var(--note-font);font-size:calc(var(--fs) * 1.75);line-height:1.2;letter-spacing:-.015em;margin:10px 0 14px;font-weight:650}
+.props{display:grid;grid-template-columns:110px 1fr;gap:6px 14px;font-size:13.5px;padding:12px 0;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);margin-bottom:22px;align-items:center}
+.props .k{color:var(--ink3);display:flex;gap:7px;align-items:center}
+.props .v{display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-height:26px}
+.body{font-family:var(--note-font);font-size:var(--fs);line-height:1.72}
+.blk{padding:2px 8px;margin:0 -8px;border-radius:6px}
+.blk.hl{background:var(--hl-soft);box-shadow:inset 3px 0 0 var(--hl)}
+.body h2{font-family:var(--ui);font-size:calc(var(--fs) * 1.2);margin:18px 0 6px;font-weight:660;letter-spacing:-.01em}
+.body .li{position:relative;padding-left:22px}
+.body .li::before{content:"";position:absolute;left:9px;top:.82em;width:5px;height:5px;border-radius:9px;background:var(--ink3)}
+.body p{margin:0}
+.body .blk+.blk{margin-top:.55em}
+a.cl{color:var(--acc);cursor:pointer;border-bottom:1.5px solid var(--acc-line)}
+a.cl:hover{background:var(--acc-soft)}
+mark{background:var(--hl);color:var(--hl-ink);padding:0 3px;border-radius:3px}
+.ed{width:100%;min-height:280px;font-family:var(--note-font);font-size:var(--fs);line-height:1.7;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--panel)}
+.edfoot{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.sect{margin-top:30px;padding-top:16px;border-top:1px solid var(--line2)}
+.sect h3{font-size:14px;margin:0 0 10px;font-weight:660}
+.lnk{display:flex;align-items:center;gap:8px;padding:6px 8px;margin:0 -8px;border-radius:8px;cursor:pointer;color:var(--ink2)}
+.lnk:hover{background:var(--panel2);color:var(--ink)}
+.banner{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--panel2);color:var(--ink2);font-size:13px;margin-bottom:16px}
+.banner.warn{background:var(--warn-soft);color:var(--warn)}
+.banner.hl{background:var(--hl-soft);color:var(--hl-ink)}
+.banner .sp{flex:1}
+
+/* chapter overview */
+.cv{max-width:980px;margin:0 auto;padding:30px 40px 80px}
+.cv h1{font-size:28px;margin:8px 0 4px;letter-spacing:-.02em}
+.packcta{display:flex;gap:18px;align-items:center;padding:18px 20px;border-radius:16px;border:1px solid var(--acc-line);background:var(--acc-soft);margin:20px 0 26px}
+.packcta .big{width:48px;height:48px;border-radius:14px;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;flex:none}
+.packcta .tx{flex:1;min-width:0}
+.packcta h3{margin:0 0 2px;font-size:16px}
+.packcta p{margin:0;color:var(--ink2);font-size:13.5px}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{text-align:left;font-weight:560;color:var(--ink3);padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;user-select:none}
+.tbl th:hover{color:var(--ink)}
+.tbl td{white-space:nowrap;padding:9px 10px;border-bottom:1px solid var(--line2);vertical-align:middle}
+.tbl tr.rw{cursor:pointer}.tbl tr.rw:hover td{background:var(--panel2)}
+.tbl .nm{display:flex;gap:8px;align-items:center;font-weight:560}
+.tblw{overflow-x:auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+
+/* study pack */
+.pk{max-width:860px;margin:0 auto;padding:26px 40px 100px}
+.pk-h{display:flex;gap:14px;align-items:flex-start}
+.pk-h h1{font-size:28px;letter-spacing:-.02em;margin:6px 0 4px}
+.pk-h .sp{flex:1}
+.prog4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 6px}
+.prog4 a{display:block;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+.prog4 a:hover{border-color:var(--acc-line)}
+.prog4 .l{font-size:12.5px;color:var(--ink3);display:flex;justify-content:space-between}
+.prog4 .v{font-weight:660;font-size:15px;margin:2px 0 6px}
+.psec{margin-top:30px;scroll-margin-top:12px}
+.psec>h2{display:flex;align-items:center;gap:9px;font-size:18px;margin:0 0 12px;letter-spacing:-.01em}
+.psec>h2 .ic{color:var(--acc)}
+.psec>h2 .sp{flex:1}
+.sum{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.sum li{padding:11px 14px;border-radius:12px;background:var(--panel2);font-family:var(--note-font);font-size:calc(var(--fs) - 1px);line-height:1.6}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.fc{perspective:900px;height:140px;cursor:pointer}
+.fc .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.fc.f .in{transform:rotateY(180deg)}
+.fc .fa,.fc .fb{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;border:1px solid var(--line);padding:14px;display:flex;flex-direction:column;justify-content:space-between;background:var(--panel)}
+.fc .fb{transform:rotateY(180deg);background:var(--acc-soft);border-color:var(--acc-line)}
+.fc .q{font-weight:600;font-size:15px;line-height:1.35}
+.fc .a{font-family:var(--note-font);font-size:15.5px;line-height:1.45}
+.fc .row{display:flex;gap:6px;justify-content:space-between;align-items:center;font-size:12px;color:var(--ink3)}
+.fc.k .fa{border-color:var(--ok)}
+.qz{display:flex;flex-direction:column;gap:14px}
+.qq{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel)}
+.qq .st{font-weight:620;font-size:15.5px;line-height:1.4;margin-bottom:12px;display:flex;gap:10px}
+.qq .st .n{color:var(--ink3);font-weight:560}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);width:100%}
+.opt:hover:not(:disabled){border-color:var(--acc);background:var(--acc-soft)}
+.opt .k{width:22px;height:22px;border-radius:99px;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--ink3);flex:none}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}.opt.ok .k{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}.opt.bad .k{background:var(--bad);color:#fff;border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.why{margin-top:12px;padding:11px 13px;border-radius:10px;background:var(--panel2);font-size:13.5px;color:var(--ink2);line-height:1.55}
+.gapnote{margin-top:10px;display:flex;gap:9px;align-items:center;padding:9px 12px;border-radius:10px;background:var(--bad-soft);color:var(--bad);font-size:13px}
+.gapnote .sp{flex:1}
+.gapnote a{text-decoration:underline;cursor:pointer;font-weight:600}
+.sim{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--panel)}
+.sim .ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 22px;margin-bottom:16px}
+.sim label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--ink2)}
+.sim label b{color:var(--ink);font-weight:640;font-variant-numeric:tabular-nums}
+.sim input[type=range]{width:100%;accent-color:var(--acc)}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.readout div{padding:10px 12px;border-radius:12px;background:var(--panel2)}
+.readout .l{font-size:12.5px;color:var(--ink3)}
+.readout .v{font-size:20px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.pipe{display:flex;gap:4px;flex-wrap:wrap;margin:16px 0 12px;align-items:center}
+.pkt{width:22px;height:30px;border-radius:5px;background:var(--line2);border:1px solid var(--line)}
+.pkt.f{background:var(--acc);border-color:var(--acc);animation:pk 1.4s ease-in-out infinite}
+.pkt.need{box-shadow:0 0 0 2px var(--hl)}
+@keyframes pk{50%{opacity:.55}}
+.ubar{height:12px;border-radius:99px;background:var(--line2);overflow:hidden}
+.ubar i{display:block;height:100%;background:var(--acc);transition:width .2s}
+.steps{display:flex;flex-direction:column;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.steps li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;border:1px solid var(--line);opacity:.5}
+.steps li.d{opacity:1;background:var(--acc-soft);border-color:var(--acc-line)}
+.steps li .n{width:22px;height:22px;border-radius:99px;background:var(--panel2);display:grid;place-items:center;font-size:12px;flex:none;font-weight:620}
+.steps li.d .n{background:var(--acc);color:var(--acc-ink)}
+.pkfoot{margin-top:34px;padding:14px 16px;border-radius:12px;background:var(--panel2);color:var(--ink2);font-size:13.5px;display:flex;gap:10px;align-items:flex-start}
+
+/* concept page */
+.rel{display:flex;gap:8px;flex-wrap:wrap}
+.rel .chip{height:26px;padding:0 10px;font-size:13px}
+.snip{font-family:var(--note-font);font-size:calc(var(--fs) - 1px);color:var(--ink2);line-height:1.6;margin:2px 0 0 26px}
+
+/* graph */
+.gw{position:absolute;inset:0;background:var(--panel);touch-action:none}
+.gw svg{width:100%;height:100%;display:block}
+.gpanel{position:absolute;right:14px;top:14px;width:224px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:12px 14px;font-size:13px}
+.gpanel h4{margin:0 0 8px;font-size:13px}
+.gpanel label{display:flex;align-items:center;gap:8px;padding:3px 0;color:var(--ink2);cursor:pointer}
+.gpanel input{accent-color:var(--acc)}
+.gleg{position:absolute;left:14px;bottom:14px;display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:12px;padding:8px 12px;max-width:calc(100% - 28px)}
+.gleg span{display:inline-flex;gap:6px;align-items:center}
+.gleg i{width:10px;height:10px;border-radius:99px;display:inline-block}
+.gbanner{position:absolute;left:14px;top:14px;right:260px;max-width:560px}
+.gn{cursor:pointer}
+.gn text{font-family:var(--ui);font-size:12px;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3px}
+.gn.c rect{fill:var(--acc-soft);stroke:var(--acc);stroke-width:1.2}
+.gn.c text{fill:var(--acc);font-weight:600;stroke:none}
+.gn.c:hover rect{fill:var(--acc);}.gn.c:hover text{fill:var(--acc-ink)}
+.gn.f circle,.gn.f path{stroke-width:1.5}
+.ge{stroke:var(--ink3);stroke-opacity:.45;stroke-width:1.2;fill:none}
+.ge.pre{stroke:var(--acc);stroke-opacity:.7;stroke-width:1.6}
+.ge.src{stroke-dasharray:3 3}
+.dimmed .gn:not(.nbh),.dimmed .ge:not(.nbh){opacity:.14}
+.gn.m rect,.gn.m circle,.gn.m path{filter:drop-shadow(0 0 5px var(--hl))}
+.halo-m{fill:var(--hl);fill-opacity:.65}
+.halo-g{fill:none;stroke:var(--acc);stroke-width:1.6;stroke-dasharray:4 3}
+
+/* AI panel */
+.rt{display:flex;border-bottom:1px solid var(--line);padding:0 8px;flex:none;align-items:center}
+.rt button{height:40px;padding:0 12px;color:var(--ink3);font-weight:560;border-bottom:2px solid transparent;margin-bottom:-1px}
+.rt button.on{color:var(--ink);border-color:var(--acc)}
+.rt .sp{flex:1}
+.ai-scope{margin:12px 14px 0;padding:10px 12px;border-radius:12px;background:var(--panel2);font-size:13px;color:var(--ink2);display:flex;gap:9px}
+.ai-log{flex:1;overflow:auto;padding:14px}
+.msg{margin-bottom:16px}
+.msg.u{display:flex;justify-content:flex-end}
+.msg.u div{max-width:88%;background:var(--acc);color:var(--acc-ink);padding:8px 12px;border-radius:14px 14px 4px 14px}
+.msg.b .tx{line-height:1.6;font-size:14.5px}
+.msg.b .tx p{margin:0 0 8px}
+.cite{display:inline-grid;place-items:center;min-width:19px;height:19px;border-radius:6px;background:var(--acc-soft);color:var(--acc);font-size:11.5px;font-weight:700;margin:0 1px;vertical-align:1px;cursor:pointer;padding:0 4px;border:1px solid var(--acc-line)}
+.cite:hover{background:var(--acc);color:var(--acc-ink)}
+.used{margin-top:10px;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px}
+.used>button{width:100%;display:grid;grid-template-columns:18px 1fr;align-items:center;gap:6px 8px;padding:9px 11px;text-align:left;background:var(--panel2)}
+.used .nums{grid-column:2;display:flex;gap:6px;flex-wrap:wrap}
+.used ul{list-style:none;margin:0;padding:6px;display:flex;flex-direction:column;gap:2px}
+.used li{display:flex;gap:8px;align-items:center;padding:5px 7px;border-radius:7px;cursor:pointer}
+.used li:hover{background:var(--panel2)}
+.used li .why2{margin-left:auto;font-size:11.5px;color:var(--ink3);white-space:nowrap}
+.used li.m{background:var(--hl-soft)}
+.used li.g .t{border-bottom:1.5px dashed var(--acc)}
+.used li .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.used .foot{padding:8px 10px;border-top:1px solid var(--line2);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sugg{display:flex;flex-direction:column;gap:7px;margin-top:6px}
+.sugg button{text-align:left;padding:9px 12px;border-radius:11px;border:1px solid var(--line);background:var(--panel);font-size:13.5px;display:flex;gap:9px;align-items:center}
+.sugg button:hover{border-color:var(--acc);background:var(--acc-soft)}
+.composer{padding:10px 12px 12px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:flex-end;flex:none}
+.composer textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--panel);min-height:40px;max-height:120px;line-height:1.4}
+.composer textarea:focus{outline:2px solid var(--acc);outline-offset:-1px;border-color:transparent}
+.composer .btn{height:40px;width:40px;padding:0;justify-content:center;border-radius:12px}
+.rp{padding:14px;overflow:auto;flex:1}
+.rp h4{margin:0 0 8px;font-size:13px}
+.lg{height:210px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);margin-bottom:16px;position:relative;overflow:hidden}
+.lg svg{width:100%;height:100%}
+.chk{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.ckr{display:flex;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);align-items:flex-start}
+.ckr .chip{flex:none;margin-top:1px}
+.ckr .tx{flex:1;font-size:14px;line-height:1.5;font-family:var(--ui)}
+
+/* overlays */
+.scrim{position:fixed;inset:0;background:rgba(10,12,24,.42);z-index:50;display:grid;place-items:center;padding:16px}
+.dlg{width:min(620px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--panel);border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.35);padding:22px 24px}
+.dlg h2{margin:0 0 4px;font-size:20px;letter-spacing:-.01em}
+.dlg .sub{color:var(--ink2);margin:0 0 16px}
+.dlg .foot{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;align-items:center}
+.dlg .foot .sp{flex:1}
+.fld{margin-bottom:14px}
+.fld>label{display:block;font-weight:600;font-size:13px;margin-bottom:6px}
+.partsrow{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.srcs{display:flex;flex-direction:column;gap:6px}
+.srcs label{display:flex;gap:9px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.srcs input{accent-color:var(--acc)}
+.srcs .c{margin-left:auto;color:var(--ink3);font-size:12.5px}
+.gprog{display:flex;flex-direction:column;gap:8px;margin:14px 0 4px}
+.gprog li{list-style:none;display:flex;gap:10px;align-items:center;color:var(--ink3)}
+.gprog li.d{color:var(--ink)}
+.gprog li .ck{width:20px;height:20px;border-radius:99px;border:1.5px solid var(--line);display:grid;place-items:center;flex:none}
+.gprog li.d .ck{background:var(--ok);border-color:var(--ok);color:#fff}
+.gprog li.cur .ck{border-color:var(--acc);border-top-color:transparent;animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.ctx{position:fixed;z-index:70;min-width:216px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:5px}
+.ctx button{display:flex;align-items:center;gap:10px;width:100%;padding:7px 10px;border-radius:7px;text-align:left}
+.ctx button:hover{background:var(--acc-soft)}
+.ctx .sep{height:1px;background:var(--line2);margin:4px 2px}
+.ctx .lbl{padding:5px 10px 2px;font-size:12px;color:var(--ink3)}
+.ctx .sw{display:flex;gap:6px;padding:4px 10px 6px;flex-wrap:wrap}
+.ctx .sw button{width:22px;height:22px;padding:0;border-radius:99px;justify-content:center;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line)}
+.ctx .sw button.em{width:28px;height:28px;border-radius:8px;font-size:16px;box-shadow:none;border:0}
+.ctx .dng{color:var(--bad)}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(380px,100%);background:var(--panel);border-left:1px solid var(--line);box-shadow:var(--shadow);z-index:45;overflow:auto;padding:18px 20px 40px}
+.drawer h2{font-size:18px;margin:0}
+.drawer .hd{display:flex;align-items:center;margin-bottom:6px}
+.drawer .hd .sp{flex:1}
+.drawer h3{font-size:13.5px;margin:22px 0 9px;color:var(--ink2);font-weight:640}
+.sws{display:flex;gap:8px;flex-wrap:wrap}
+.sws button{width:30px;height:30px;border-radius:99px;border:3px solid var(--panel);box-shadow:0 0 0 1px var(--line)}
+.sws button.on{box-shadow:0 0 0 2px var(--ink)}
+.tog{display:flex;align-items:center;gap:10px;padding:7px 0;cursor:pointer}
+.tog span{flex:1}
+.tog input{position:absolute;opacity:0}
+.tog i{width:36px;height:20px;border-radius:99px;background:var(--line);position:relative;transition:background .15s;flex:none}
+.tog i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:99px;background:#fff;transition:transform .15s}
+.tog input:checked+i{background:var(--acc)}
+.tog input:checked+i::after{transform:translateX(16px)}
+.tog input:focus-visible+i{outline:2px solid var(--acc);outline-offset:2px}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.presets button{border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-size:12.5px;color:var(--ink2)}
+.presets button.on{border-color:var(--acc);background:var(--acc-soft);color:var(--acc);font-weight:600}
+.presets .mini{display:grid;height:34px;gap:2px;margin-bottom:6px}
+.presets .mini i{background:var(--line);border-radius:3px}
+.pal{align-self:start;margin-top:12vh;width:min(560px,100%);background:var(--panel);border-radius:16px;box-shadow:0 24px 80px rgba(0,0,0,.35);overflow:hidden}
+.pal input{width:100%;border:0;border-bottom:1px solid var(--line);padding:15px 18px;font-size:16px;background:transparent}
+.pal input:focus{outline:none}
+.pal ul{list-style:none;margin:0;padding:6px;max-height:50vh;overflow:auto}
+.pal li{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:9px;cursor:pointer}
+.pal li.on,.pal li:hover{background:var(--acc-soft)}
+.pal li .r{margin-left:auto;color:var(--ink3);font-size:12.5px}
+.toast{position:fixed;left:50%;bottom:42px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;z-index:90;box-shadow:var(--shadow);max-width:min(560px,92vw);display:flex;gap:10px;align-items:center;font-size:13.5px}
+.toast a{text-decoration:underline;cursor:pointer;font-weight:600}
+.welcome{display:grid;place-items:center;height:100%;color:var(--ink3);text-align:center;padding:30px}
+
+@media (max-width:1100px){
+  .prog4{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:900px){
+  .ws{grid-template-columns:48px 0 minmax(0,1fr) 0!important}
+  .left,.right{position:fixed;top:0;bottom:28px;z-index:40;display:none;box-shadow:var(--shadow)}
+  .left{left:48px;width:min(86vw,300px)}.right{right:0;width:min(92vw,370px)}
+  .left.on,.right.on{display:block}
+  .left>div,.right>div{width:100%}
+  .note,.cv,.pk{padding-left:20px;padding-right:20px}
+  .gbanner{right:14px;top:auto;bottom:70px}
+  .gpanel{top:14px;width:190px}
+  .lrow{grid-template-columns:44px minmax(0,1fr) 34px}.lrow .c{display:none}
+  .hm-top{padding:10px 16px}.hm-wrap{padding:24px 16px 80px}
+  .sbox{margin-left:8px}
+}
+@media (max-width:560px){
+  .prog4{grid-template-columns:1fr 1fr}
+  .props{grid-template-columns:90px 1fr}
+  .logo span{display:none}
+  .hm-title{font-size:26px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .cover{height:96px}.packcta{flex-direction:column;align-items:flex-start}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.nmt,.fold .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.gtog{position:absolute;right:14px;top:14px;background:var(--panel)}
+.gpanel{position:absolute}
+.card .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;display:inline-block;line-height:22px}
+.card .chip svg{display:inline-block;vertical-align:-2px;margin-right:5px}
+
+</style>
+</head>
+<body>
+<div id="app"></div><div id="ov"></div>
+<script>
+'use strict';
+/* ---------- simulated data (nothing here is real course content or a real integration) ---------- */
+const ROLE_L={official:'Official',older:'Older',personal:'Mine'};
+const ROLE_RANK={official:0,older:1,personal:2};
+const ORIGIN_L={synced:'Synced from LMS',manual:'Added by you',generated:'Generated',gap:'Gap note'};
+const STATUS=['To review','Reviewed','Mastered'];
+const COLORS=['#2d3dbd','#0f7b6c','#8a3b8f','#b26a00','#c2415c','#475569','#2f6b3a','#1f6fb5'];
+const EMOJIS=['🌐','🧪','🗄️','🛡️','📊','🧭','📐','🧠','⚙️','📚'];
+
+const P=(f,ch,kind,title,role,origin,body,x)=>Object.assign({id:f,ch,kind,title,role,origin,body,when:'3 days ago',status:'todo'},x||{});
+
+/* ---------- Computer Networks (fully crafted) ---------- */
+function netDef(){
+  return {
+    id:'net',
+    chs:[
+      {id:'c1',t:'Delay and throughput'},{id:'c2',t:'Application layer'},{id:'c3',t:'Transport layer'},
+      {id:'c4',t:'Network layer',wait:true},{id:'c5',t:'Link layer',wait:true},
+      {id:'src',t:'Sources',special:'src'},{id:'gaps',t:'Gap notes',special:'gap'}],
+    files:[
+      P('s1','c1','slide','Lecture 1: Delay and units','official','synced',[
+        ['h','Where delay comes from'],
+        ['p','A packet waits in four places: processing, queueing, [[ttrans|transmission]] and propagation.'],
+        ['p','Transmission delay = L / R. L is in bits and R is in bits per second, so watch the [[units|units]]: 1 MB is 8 000 000 bits and 1 Mbps is 1 000 000 bits per second.'],
+        ['li','Propagation delay = d / s, with s about 2 × 10^8 m/s in fibre.']],{when:'3 weeks ago'}),
+      P('s2','c1','slide','Lecture 2: Throughput and BDP','official','synced',[
+        ['h','Throughput and the pipe'],
+        ['p','[[thru|Throughput]] is limited by the slowest link on the path.'],
+        ['p','[[bdp|Bandwidth-delay product]] = R × RTT. It is how many bits fit in the pipe at once.']],{when:'3 weeks ago'}),
+      P('n1','c1','note','Delay formulas','personal','manual',[
+        ['h','Delay formulas'],
+        ['p','Always convert to bits first. ==Mistake on the last quiz: I used MB as if it were Mb.=='],
+        ['li','transmission = L / R'],['li','propagation = d / s']],{edit:true,when:'2 weeks ago'}),
+      P('p1','c1','paper','Seniors’ summary, Chapter 1','older','manual',[
+        ['h','Seniors’ summary, Chapter 1'],
+        ['p','From the 2025 batch. Same formulas, but their example uses 1 KB = 1000 bytes.']],{when:'2 weeks ago'}),
+      P('s3','c2','slide','Lecture 3: HTTP','official','synced',[
+        ['h','HTTP basics'],
+        ['p','[[http|HTTP]] is request and response over TCP. Persistent connections avoid a new handshake for every object.'],
+        ['p','A conditional GET sends If-Modified-Since; the server answers 304 Not Modified if the copy is current.']],{when:'2 weeks ago'}),
+      P('s4','c2','slide','Lecture 4: DNS and email','official','synced',[
+        ['h','DNS and email'],
+        ['p','[[dns|DNS]] maps names to IP addresses through a hierarchy: root, TLD, then the authoritative server.'],
+        ['p','Email uses SMTP to send and IMAP or POP3 to read.']],{when:'2 weeks ago'}),
+      P('n2','c2','note','HTTP caching','personal','manual',[
+        ['h','HTTP caching'],
+        ['p','304 means “use your copy”. See the [[http|HTTP]] lecture.']],{edit:true,when:'10 days ago'}),
+      P('s5','c3','slide','Lecture 5: Reliable transfer','official','synced',[
+        ['h','Reliable data transfer'],
+        ['p','[[rdt|Reliable transfer]] on an unreliable channel needs ACKs, timers and sequence numbers.'],
+        ['p','[[gbn|Go-Back-N]] lets the sender keep up to N unacknowledged packets. On a timeout it resends from the oldest one.']],{when:'9 days ago'}),
+      P('s6','c3','slide','Lecture 6: TCP and congestion','official','synced',[
+        ['h','TCP and congestion control'],
+        ['p','TCP adds flow control and congestion control. The [[cwnd|congestion window]] grows by one MSS per RTT in congestion avoidance and halves on loss.']],{when:'6 days ago'}),
+      P('s7','c3','slide','Lecture 7: Sliding window','official','synced',[
+        ['h','Pipelining with a sliding window'],
+        ['p','Link [[eff|utilization]] U = (N · L/R) / (RTT + L/R), capped at 1.'],
+        ['p','In [[gbn|Go-Back-N]] with k-bit sequence numbers the window must be ==at most 2^k − 1==.'],
+        ['p','[[window|Window size]] N must be at least (RTT + L/R) / (L/R) to keep the pipe full.']],{ver:2,upd:true,when:'1 day ago'}),
+      P('s8','c3','slide','Lecture 8: Congestion control, part 2','official','synced',[
+        ['h','Slow start and AIMD'],
+        ['p','Slow start doubles [[cwnd|cwnd]] every RTT until ssthresh, then AIMD takes over.']],{new:true,when:'4 min ago'}),
+      P('n3','c3','note','Sliding window, my notes','personal','manual',[
+        ['h','Sliding window, my notes'],
+        ['p','Window size is how many unACKed packets are in flight. Utilization rises linearly with N until it reaches 1.'],
+        ['p','TODO: double-check the k-bit rule.']],{edit:true,when:'2 days ago'}),
+      P('p2','c3','paper','Past exam 2025, transport','older','manual',[
+        ['h','Past exam 2025, transport'],
+        ['p','Q3. With k-bit sequence numbers, Go-Back-N allows a window of up to 2^k.'],
+        ['p','Q4. N = 10, RTT = 30 ms, L/R = 1 ms. Find the utilization.']],{when:'5 days ago'}),
+      P('b1','src','brief','Assignment 2: Sliding window report','official','synced',[
+        ['h','Assignment 2, sliding window report'],
+        ['li','Implement Go-Back-N in Python.'],
+        ['li','Report link utilization for N = 1 to 16.'],
+        ['li','Use at least two RTT values.'],
+        ['p','Due 14 Nov, 23:59.']],{ver:1,when:'8 days ago'}),
+      P('d1','src','note','Assignment 2 draft','personal','manual',[
+        ['h','Assignment 2 draft'],
+        ['p','We simulate [[gbn|Go-Back-N]] with N from 1 to 16 and RTT of 25 ms and 60 ms.'],
+        ['p','Utilization rises linearly and reaches 1 at N = 6 when RTT = 25 ms and L/R = 5 ms.']],{edit:true,when:'yesterday'}),
+      P('k1','c1','pack','Ch 1 study pack','personal','generated',[],{cons:['units','ttrans','thru','bdp'],srcs:['s1','s2','n1','p1'],when:'4 days ago',pk:'c1'})
+    ],
+    prereq:[['units','ttrans'],['ttrans','thru'],['thru','bdp'],['bdp','window'],['rdt','window'],['window','eff'],['window','gbn'],['window','cwnd']],
+    keys:{
+      gbn:/go.?back|\bgbn\b/i, cwnd:/congestion|cwnd|aimd|slow start/i, bdp:/bandwidth.?delay|\bbdp\b/i,
+      eff:/utili[sz]ation|efficien/i, window:/window|sliding|pipelin/i, thru:/throughput/i,
+      ttrans:/transmission|\bL\s*\/\s*R\b/i, units:/\bunits?\b|mbps|megabit|megabyte|\bMB\b/i,
+      rdt:/reliable|\back\b|acks|timer/i, http:/http|cache|\b304\b/i, dns:/\bdns\b|resolver/i, ip:/\bip\b|subnet|ipv4/i
+    },
+    ans:{
+      units:'Convert everything to bits and bits per second before dividing. 1 MB = 8 000 000 bits and 1 Mbps = 1 000 000 bits/s {s1#2}. Your own note says you mixed up MB and Mb on a quiz {n1#1}.',
+      ttrans:'Transmission delay is L / R, with L in bits and R in bits per second {s1#2}. A 12 000-bit packet on a 1 Mbps link takes 12 ms.',
+      thru:'End-to-end throughput is limited by the slowest link on the path {s2#1}. Delay and throughput are different things, so I also pulled in the transmission-delay material.',
+      bdp:'Bandwidth-delay product = R × RTT: the number of bits in flight when the pipe is full {s2#2}. A 10 Mbps link with a 40 ms RTT holds 400 000 bits.',
+      window:'The window size N is how many packets the sender may have unacknowledged at once. Utilization is N · (L/R) / (RTT + L/R), capped at 1 {s7#1}. To fill the pipe you need N ≥ (RTT + L/R) / (L/R) {s7#3}; with RTT = 25 ms and L/R = 5 ms that is 6. For Go-Back-N with k-bit sequence numbers, N ≤ 2^k − 1 {s7#2}.',
+      eff:'Link utilization U = (N · L/R) / (RTT + L/R), capped at 1 {s7#1}. With N = 3, RTT = 25 ms and L/R = 5 ms: U = 15 / 30 = 0.5. It reaches 1 at N = 6 {d1#2}.',
+      gbn:'Go-Back-N keeps up to N unacknowledged packets in flight; on a timeout the sender resends from the oldest one {s5#2}. With k-bit sequence numbers the window must be at most 2^k − 1 {s7#2}. Last year’s exam says 2^k {p2#1}. That conflicts with this term’s slides, so I followed the slides.',
+      cwnd:'The congestion window limits how much the sender may have in flight. Slow start doubles it every RTT until ssthresh {s8#1}; after that AIMD adds one MSS per RTT and halves it on loss {s6#1}.',
+      rdt:'Reliable transfer on an unreliable channel needs ACKs, timers and sequence numbers {s5#1}.',
+      http:'HTTP is request and response over TCP; persistent connections avoid a handshake per object {s3#1}. A conditional GET returns 304 when your cached copy is current {s3#2}, which matches your note {n2#1}.',
+      dns:'DNS resolves names through the root, TLD and authoritative servers {s4#1}.',
+      ip:'An IPv4 address has 32 bits; the prefix length says how many identify the network {s9#1}.'
+    }
+  };
+}
+
+/* crafted study packs for Computer Networks */
+const PACKS={net:{
+  c1:{cons:['units','ttrans','thru','bdp'],sim:'delay',
+    summary:['Every packet waits in four places: processing, queueing, [[ttrans|transmission]] and propagation.','[[ttrans|Transmission delay]] = L / R, with L in bits and R in bits per second.','Convert [[units|units]] first: 1 MB = 8 000 000 bits, 1 Mbps = 1 000 000 bits/s.','End-to-end [[thru|throughput]] is set by the slowest link; the [[bdp|bandwidth-delay product]] R × RTT is the bits in flight when the pipe is full.'],
+    cards:[['What is transmission delay?','L / R: the time to push all bits of a packet onto the link.','ttrans'],['1 MB in bits?','8 000 000 bits (decimal units).','units'],['What limits end-to-end throughput?','The slowest link on the path.','thru'],['Bandwidth-delay product?','R × RTT: bits in flight when the pipe is full.','bdp'],['Propagation delay formula?','d / s, with s about 2 × 10^8 m/s in fibre.','ttrans'],['Four sources of delay?','Processing, queueing, transmission, propagation.','ttrans']],
+    quiz:[
+      {q:'How long does it take to push a 1.5 MB file onto a 12 Mbps link?',o:['1 s','0.125 s','8 s','18 s'],a:0,c:'units',why:'1.5 MB = 12 000 000 bits, and 12 000 000 / 12 000 000 = 1 s. Dividing 1.5 by 12 forgets the 8 bits per byte.'},
+      {q:'A path has links of 100, 10 and 50 Mbps. What is the end-to-end throughput?',o:['10 Mbps','50 Mbps','100 Mbps','160 Mbps'],a:0,c:'thru',why:'The slowest link limits the whole path.'},
+      {q:'A 10 Mbps link has a 40 ms RTT. What is the bandwidth-delay product?',o:['400 000 bits','400 bits','4 000 000 bits','250 bits'],a:0,c:'bdp',why:'R × RTT = 10 000 000 × 0.04 = 400 000 bits.'},
+      {q:'Transmission delay depends on…',o:['packet length and link rate','distance and propagation speed','queue length','number of routers'],a:0,c:'ttrans',why:'It is L / R. Distance belongs to propagation delay.'},
+      {q:'A 12 000-bit packet crosses a 1 Mbps link. Transmission delay?',o:['12 ms','1.2 ms','120 ms','12 s'],a:0,c:'ttrans',why:'12 000 / 1 000 000 = 0.012 s = 12 ms.'},
+      {q:'1 Mbps equals…',o:['1 000 000 bits/s','8 000 000 bits/s','1 048 576 bits/s','125 000 bits/s'],a:0,c:'units',why:'Network rates use decimal prefixes and bits, not bytes.'}]},
+  c2:{cons:['http','dns'],sim:'dns',
+    summary:['[[http|HTTP]] is request and response over TCP; persistent connections avoid a handshake per object.','A conditional GET sends If-Modified-Since and the server answers 304 if your copy is current.','[[dns|DNS]] resolves names through root, TLD and authoritative servers.','Email uses SMTP to send and IMAP or POP3 to read.'],
+    cards:[['Persistent HTTP connection?','One TCP connection carries many requests, avoiding a handshake per object.','http'],['What does 304 mean?','Not Modified: use your cached copy.','http'],['Who answers last in DNS resolution?','The authoritative server.','dns'],['Which protocol sends email?','SMTP; IMAP or POP3 read it.','dns'],['Conditional GET header?','If-Modified-Since.','http']],
+    quiz:[
+      {q:'A server replies 304. What should the browser do?',o:['Use its cached copy','Download the file again','Retry in 5 minutes','Show an error'],a:0,c:'http',why:'304 Not Modified means the cached copy is still current.'},
+      {q:'Which server holds the record for example.com?',o:['The authoritative server','A root server','A TLD server','The local resolver'],a:0,c:'dns',why:'Root and TLD servers only point onward; the authoritative server owns the record.'},
+      {q:'Why use persistent HTTP connections?',o:['They avoid a TCP handshake per object','They encrypt traffic','They shrink headers','They skip DNS'],a:0,c:'http',why:'One connection is reused for many requests.'},
+      {q:'Which protocol do clients use to send email to their server?',o:['SMTP','IMAP','POP3','FTP'],a:0,c:'dns',why:'SMTP sends; IMAP and POP3 retrieve.'},
+      {q:'Which header makes a GET conditional?',o:['If-Modified-Since','Accept','Host','Cookie'],a:0,c:'http',why:'The server compares the date and may answer 304.'}]},
+  c3:{cons:['rdt','gbn','window','eff','cwnd'],sim:'window',
+    summary:['[[rdt|Reliable transfer]] needs ACKs, timers and sequence numbers.','[[gbn|Go-Back-N]] keeps up to N unacknowledged packets in flight and resends from the oldest on a timeout.','With k-bit sequence numbers the Go-Back-N window must be at most 2^k − 1.','[[eff|Utilization]] U = (N · L/R) / (RTT + L/R), capped at 1; N ≥ (RTT + L/R) / (L/R) fills the pipe.','Congestion control: slow start doubles [[cwnd|cwnd]] each RTT, then AIMD adds one MSS per RTT and halves on loss.'],
+    note:'Last year’s exam says the window can be 2^k. This term’s slides say 2^k − 1, so this pack follows the slides.',
+    cards:[['GBN window limit with k-bit numbers?','2^k − 1','gbn'],['What does a GBN sender do on timeout?','Resend from the oldest unacknowledged packet.','gbn'],['Utilization formula?','(N · L/R) / (RTT + L/R), capped at 1.','eff'],['Smallest N that fills the pipe?','⌈(RTT + L/R) / (L/R)⌉','window'],['Slow start behaviour?','cwnd doubles every RTT until ssthresh.','cwnd'],['What does AIMD do on loss?','Halves cwnd, then adds one MSS per RTT.','cwnd']],
+    quiz:[
+      {q:'With 3-bit sequence numbers, what is the largest Go-Back-N window?',o:['8','7','4','3'],a:1,c:'gbn',why:'Go-Back-N needs N ≤ 2^k − 1, so 2^3 − 1 = 7. With a window of 8, a retransmitted packet looks like a new one.'},
+      {q:'RTT = 25 ms, L/R = 5 ms, N = 3. What is the utilization?',o:['0.5','0.6','0.12','1.0'],a:0,c:'eff',why:'U = (3 × 5) / (25 + 5) = 15 / 30 = 0.5. Using 25 alone in the denominator gives 0.6, which forgets the packet’s own transmission time.'},
+      {q:'Same link. What is the smallest N that keeps the sender busy all the time?',o:['5','6','25','30'],a:1,c:'window',why:'N ≥ (RTT + L/R) / (L/R) = 30 / 5 = 6.'},
+      {q:'A Go-Back-N sender times out on packet 4 while packets 4 to 7 are in flight. What does it resend?',o:['Only packet 4','Packets 4 to 7','Packets 5 to 7','Everything from packet 0'],a:1,c:'gbn',why:'It goes back to the oldest unacknowledged packet and resends everything after it.'},
+      {q:'During slow start, cwnd after each RTT…',o:['grows by 1 MSS','doubles','halves','stays the same'],a:1,c:'cwnd',why:'Slow start is exponential until it reaches ssthresh.'},
+      {q:'In AIMD, how does cwnd change when a loss is detected?',o:['It halves','It doubles','It drops to zero','It stays the same'],a:0,c:'cwnd',why:'Multiplicative decrease: halve, then grow by one MSS per RTT.'}]}
+}};
+
+/* ---------- other notebooks (compact, real structure, simulated text) ---------- */
+function genDef(id,chs,prereq){
+  const files=[],cs=[];
+  chs.forEach((c,i)=>{
+    const cid='c'+(i+1);
+    cs.push({id:cid,t:c.t,wait:!!c.wait});
+    (c.files||[]).forEach((f,j)=>{
+      const own=f.mine;
+      files.push(P(id+'_'+cid+'_'+j,cid,own?'note':'slide',f.t,own?'personal':'official',own?'manual':'synced',
+        [['h',f.t]].concat(f.p.map(x=>['p',x])),{edit:own,when:own?'4 days ago':'1 week ago'}));
+    });
+  });
+  cs.push({id:'src',t:'Sources',special:'src'},{id:'gaps',t:'Gap notes',special:'gap'});
+  return {id,chs:cs,files,prereq:prereq||[]};
+}
+function pkplDef(){return genDef('pkpl',[
+  {t:'Database security',files:[
+    {t:'Lecture 1: Database security',p:['Database security protects data from unauthorised access. The three goals are [[conf|confidentiality]], [[integ|integrity]] and availability.','[[acl|Access control]] decides who may read or change which rows, using roles and privileges. Least privilege means giving only what the task needs.','[[sqli|SQL injection]] happens when user input is concatenated into a query. Prepared statements keep input out of the query structure.']},
+    {t:'Security notes',mine:1,p:['Remember: prepared statements are the main defence against [[sqli|SQL injection]].']}]},
+  {t:'Unit testing',files:[
+    {t:'Lecture 2: Unit testing',p:['A [[unit|unit test]] checks one small piece of code in isolation, usually a function or a class.','Test doubles such as [[mock|mocks]] and stubs replace real dependencies so the test stays fast and isolated.','[[cov|Code coverage]] measures how much of the code the tests execute. Branch coverage is stricter than statement coverage.']}]},
+  {t:'Regression testing',files:[
+    {t:'Lecture 3: Regression testing',p:['[[reg|Regression testing]] re-runs existing tests after a change to confirm nothing else broke.','Large suites use [[prio|test prioritisation]] so that the most relevant tests run first.']}]},
+  {t:'Integration, system and acceptance testing',files:[
+    {t:'Lecture 4: Integration and acceptance',p:['[[integt|Integration testing]] checks that modules work together. Big-bang combines everything at once; incremental approaches add modules step by step.','[[uat|Acceptance testing]] is done with or by the customer to confirm the system meets the requirements.']}]},
+  {t:'Penetration testing',wait:true},{t:'Law, ethics and cyber crime',wait:true}
+],[['conf','acl'],['acl','sqli'],['unit','mock'],['unit','cov'],['reg','prio'],['integt','uat']]);}
+function dbDef(){return genDef('db',[
+  {t:'ER modelling',files:[{t:'Lecture 1: ER modelling',p:['[[er|Entity-relationship]] diagrams show entities, attributes and relationships before any tables exist.','A [[pk|primary key]] uniquely identifies each row; a foreign key points to a primary key in another table.']}]},
+  {t:'Normalization',files:[{t:'Lecture 2: Normalization',p:['[[nf|Normalization]] removes redundancy. 1NF needs atomic values, 2NF removes partial dependencies and 3NF removes transitive ones.']}]},
+  {t:'Transactions',files:[{t:'Lecture 3: Transactions',p:['[[acid|ACID]] properties keep a transaction reliable: atomicity, consistency, isolation and durability.','[[lock|Locking]] stops two transactions from corrupting each other’s updates.']}]}
+],[['er','pk'],['pk','nf'],['acid','lock']]);}
+function isaDef(){return genDef('isa',[
+  {t:'Audit planning',files:[{t:'Lecture 1: Planning an audit',p:['A [[risk|risk assessment]] ranks threats by likelihood and impact before the audit starts.']}]},
+  {t:'Controls',files:[{t:'Lecture 2: IT controls',p:['[[ctrl|IT general controls]] cover access, change management and operations.','[[cobit|COBIT]] is a framework that links IT goals to business goals.']}]}
+],[['risk','ctrl']]);}
+function statDef(){return genDef('stat',[
+  {t:'Hypothesis testing',files:[{t:'Lecture 1: Hypothesis testing',p:['[[ht|Hypothesis testing]] compares data against a null hypothesis using a [[pval|p-value]].']}]},
+  {t:'Regression',files:[{t:'Lecture 2: Regression',p:['[[lr|Linear regression]] fits a line that minimises squared error.']}]}
+],[['ht','pval']]);}
+function webDef(){return genDef('web',[
+  {t:'HTTP and routing',files:[{t:'Lecture 1: Routing',p:['[[route|Routing]] maps a URL to a handler.']}]},
+  {t:'State',files:[{t:'Lecture 2: State management',p:['[[state|State management]] decides where UI data lives.']}]}
+],[['route','state']]);}
+function thesisDef(){return genDef('thesis',[
+  {t:'Reading list',files:[{t:'Paper A: knowledge graphs for retrieval',mine:1,p:['Argues that a [[kg|knowledge graph]] helps multi-hop questions more than simple lookups.']},{t:'Paper B: evaluation',mine:1,p:['Compares plain retrieval with [[kg|graph-expanded retrieval]] on a small benchmark.']}]},
+  {t:'Writing',files:[{t:'Outline',mine:1,p:['Chapter 2 covers [[kg|knowledge graphs]] and [[rag|retrieval]].']}]}
+],[['kg','rag']]);}
+
+const NBMETA=[
+  {id:'net',name:'Computer Networks',icon:'🌐',color:'#2d3dbd',sec:'s5',opened:0,seed:11,lms:true,last:'4 min ago',due:'Assignment 2 due 14 Nov',dueN:9,def:netDef},
+  {id:'pkpl',name:'Software Testing and QA',icon:'🧪',color:'#0f7b6c',sec:'s5',opened:1,seed:23,lms:true,last:'4 min ago',due:'Final exam in 12 days',dueN:12,def:pkplDef,base:12},
+  {id:'db',name:'Database Systems',icon:'🗄️',color:'#8a3b8f',sec:'s5',opened:2,seed:35,lms:true,last:'4 min ago',due:'Quiz 3 on Friday',dueN:2,def:dbDef,base:30},
+  {id:'isa',name:'Information Systems Audit',icon:'🛡️',color:'#b26a00',sec:'s5',opened:4,seed:47,lms:true,last:'4 min ago',due:null,dueN:99,def:isaDef,base:8},
+  {id:'stat',name:'Statistics II',icon:'📊',color:'#475569',sec:'s4',opened:7,seed:59,lms:true,last:'Archived',due:null,dueN:99,def:statDef,base:86},
+  {id:'web',name:'Web Programming',icon:'🧭',color:'#1f6fb5',sec:'s4',opened:8,seed:71,lms:true,last:'Archived',due:null,dueN:99,def:webDef,base:92},
+  {id:'thesis',name:'Thesis reading',icon:'📚',color:'#c2415c',sec:'pers',opened:3,seed:83,lms:false,last:'Manual only',due:null,dueN:99,def:thesisDef,base:0}
+];
+
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const WL=/\[\[(\w+)\|([^\]]+)\]\]/g;
+function rich(s){
+  let t=esc(s);
+  t=t.replace(WL,(m,id,l)=>`<a class="cl" data-act="concept" data-a="${id}">${l}</a>`);
+  return t.replace(/==([^=]+)==/g,'<mark>$1</mark>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+}
+const plain=s=>s.replace(WL,'$2').replace(/==|\*\*/g,'');
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+const IC={
+  home:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+  doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  slides:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>',
+  folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  files:'<path d="M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>',
+  graph:'<circle cx="6" cy="7" r="2.3"/><circle cx="18" cy="6" r="2.3"/><circle cx="12" cy="18" r="2.3"/><path d="M8 8l8-1.2M7.2 9l3.6 7M16.8 8.2l-3.6 7.8"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/>',
+  spark:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.7 1.8L21.5 18.5l-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>',
+  sync:'<path d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2M21 4v5h-5M3 20v-5h5"/>',
+  sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  chev:'<path d="M6 9l6 6 6-6"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  more:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+  send:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  cards:'<rect x="3" y="7" width="14" height="12" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v10"/>',
+  quiz:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',
+  play:'<path d="M7 5l12 7-12 7z"/>',
+  book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5"/>',
+  back:'<path d="M15 6l-6 6 6 6"/>',
+  panelL:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
+  panelR:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  hand:'<path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11m0-1V4.5a1.5 1.5 0 0 1 3 0V11m0-4a1.5 1.5 0 0 1 3 0v7a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-3l-2-3.5a1.5 1.5 0 0 1 2.4-1.6L8 14"/>',
+  link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  up:'<path d="M12 19V5M6 11l6-6 6 6"/>',
+  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  folderplus:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5h5"/>',
+  dot:'<circle cx="12" cy="12" r="4"/>'
+};
+const ic=(n,s=18)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
+const fileIcon=f=>({slide:'slides',note:'doc',paper:'doc',brief:'flag',pack:'spark',gap:'alert'}[f.kind]||'doc');
+
+const NETLABELS={units:'Units and prefixes',ttrans:'Transmission delay',thru:'Throughput',bdp:'Bandwidth-delay product',window:'Window size',eff:'Link utilization',gbn:'Go-Back-N',cwnd:'Congestion window',rdt:'Reliable transfer',http:'HTTP',dns:'DNS',ip:'IPv4 addressing'};
+
+/* ---------- notebook model ---------- */
+function scanCons(nb,f){
+  const text=f.body.map(b=>b[1]).join(' ');
+  [...text.matchAll(WL)].forEach(m=>{
+    if(!nb.con[m[1]]) nb.con[m[1]]={id:m[1],label:(nb.id==='net'&&NETLABELS[m[1]])||cap(m[2])};
+  });
+}
+function keyFor(nb,cid){
+  if(nb.keys[cid]) return nb.keys[cid];
+  const l=nb.con[cid].label.toLowerCase().replace(/s$/,'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  return nb.keys[cid]=new RegExp(l,'i');
+}
+function linkFile(nb,fid){
+  const f=nb.files[fid];
+  nb.edges=nb.edges.filter(e=>!(e[2]==='in'&&e[0]===fid));
+  const found=new Set(f.cons||[]);
+  const text=f.body.map(b=>b[1]).join(' ');
+  [...text.matchAll(WL)].forEach(m=>found.add(m[1]));
+  Object.keys(nb.con).forEach(c=>{ if(f.kind!=='pack'&&keyFor(nb,c).test(plain(text))) found.add(c); });
+  found.forEach(c=>{ if(nb.con[c]) nb.edges.push([fid,c,'in']); });
+  return [...found].filter(c=>nb.con[c]);
+}
+function buildNb(meta){
+  const d=meta.def();
+  const nb={id:meta.id,meta,chs:d.chs.map(c=>Object.assign({open:true},c)),files:{},con:{},
+    edges:(d.prereq||[]).map(([a,b])=>[a,b,'pre']),pos:{},keys:d.keys||{},ans:d.ans||{},packs:{},
+    st:{tabs:[],cur:0,logs:[],hl:null,edit:null,check:null,syncN:0,last:meta.last,ps:{},gen:null,seq:0,tsort:{col:'name',dir:1},sync:null}};
+  d.files.forEach(f=>{nb.files[f.id]=f; scanCons(nb,f);});
+  d.files.forEach(f=>linkFile(nb,f.id));
+  d.files.filter(f=>f.kind==='pack').forEach(f=>{
+    (f.srcs||[]).forEach(s=>nb.edges.push([f.id,s,'src']));
+    nb.packs[f.pk]=PACKS[nb.id][f.pk];
+    nb.st.ps[f.pk]={read:true,known:[0,1],ans:{},gap:{},sim:false,flip:{},v:{}};
+  });
+  nb.edges=nb.edges.filter(e=>(nb.con[e[0]]||nb.files[e[0]])&&(nb.con[e[1]]||nb.files[e[1]]));
+  layout(nb,320);
+  const first=nb.chs.find(c=>!c.special&&!c.wait);
+  const sel=nb.id==='net'?'c3':(first&&first.id);
+  if(sel) nb.st.tabs.push({t:'chapter',id:sel});
+  if(nb.id==='net') nb.st.tabs.push({t:'file',id:'s7'});
+  return nb;
+}
+const chNum=(nb,id)=>nb.chs.filter(c=>!c.special).findIndex(c=>c.id===id)+1;
+const chName=(nb,id)=>{const c=nb.chs.find(c=>c.id===id);return !c?'':c.special?c.t:`Ch ${chNum(nb,id)} ${c.t}`;};
+const filesIn=(nb,chId)=>Object.values(nb.files).filter(f=>f.ch===chId);
+const conceptsIn=(nb,chId)=>{const s=new Set();filesIn(nb,chId).forEach(f=>{if(f.kind==='pack')return;nb.edges.forEach(e=>{if(e[2]==='in'&&e[0]===f.id)s.add(e[1]);});});return [...s];};
+const filesFor=(nb,cid,cfg)=>nb.edges.filter(e=>e[2]==='in'&&e[1]===cid).map(e=>e[0]).filter(id=>nb.files[id]&&(nb.files[id].kind!=='pack'||(cfg&&cfg.packsSrc)));
+const prereqsOf=(nb,cid)=>nb.edges.filter(e=>e[2]==='pre'&&e[1]===cid).map(e=>e[0]);
+const nextOf=(nb,cid)=>nb.edges.filter(e=>e[2]==='pre'&&e[0]===cid).map(e=>e[1]);
+function prereqDeep(nb,cid,depth){
+  let cur=[cid];const out=[];
+  for(let d=0;d<depth;d++){const nx=[];cur.forEach(c=>prereqsOf(nb,c).forEach(p=>{if(!out.includes(p)&&p!==cid){out.push(p);nx.push(p);}}));cur=nx;}
+  return out;
+}
+const rankFiles=(nb,ids)=>ids.slice().sort((a,b)=>{const fa=nb.files[a],fb=nb.files[b];const ra=fa.kind==='gap'?2:ROLE_RANK[fa.role],rb=fb.kind==='gap'?2:ROLE_RANK[fb.role];return ra-rb;});
+const neighbors=(nb,id)=>{const s=new Set();nb.edges.forEach(e=>{if(e[0]===id)s.add(e[1]);if(e[1]===id)s.add(e[0]);});return [...s];};
+
+/* ---------- graph layout ---------- */
+function layout(nb,iter){
+  const ids=[...Object.keys(nb.con),...Object.keys(nb.files)];
+  const R=rng(7+ids.length);
+  ids.forEach(id=>{if(!nb.pos[id]){
+    const ns=neighbors(nb,id).map(n=>nb.pos[n]).filter(Boolean);
+    nb.pos[id]=ns.length?{x:ns.reduce((a,p)=>a+p.x,0)/ns.length+(R()-.5)*60,y:ns.reduce((a,p)=>a+p.y,0)/ns.length+(R()-.5)*60}:{x:500+(R()-.5)*600,y:320+(R()-.5)*380};}});
+  const E=nb.edges.filter(e=>nb.pos[e[0]]&&nb.pos[e[1]]);
+  for(let it=0;it<iter;it++){
+    const f={};ids.forEach(id=>f[id]=[0,0]);
+    for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
+      const a=nb.pos[ids[i]],b=nb.pos[ids[j]];let dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy;
+      if(d2<1){dx=R()-.5;dy=R()-.5;d2=1;}
+      const d=Math.sqrt(d2),cc=nb.con[ids[i]]&&nb.con[ids[j]]?2.6:1,k=Math.min(16000*cc/d2,14);
+      f[ids[i]][0]+=dx/d*k;f[ids[i]][1]+=dy/d*k;f[ids[j]][0]-=dx/d*k;f[ids[j]][1]-=dy/d*k;
+    }
+    E.forEach(e=>{
+      const a=nb.pos[e[0]],b=nb.pos[e[1]];const dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy)||1;
+      const rest=e[2]==='pre'?150:e[2]==='src'?60:92,k=.05*(d-rest);
+      f[e[0]][0]+=dx/d*k;f[e[0]][1]+=dy/d*k;f[e[1]][0]-=dx/d*k;f[e[1]][1]-=dy/d*k;
+    });
+    const step=1-it/iter*.85;
+    ids.forEach(id=>{
+      const p=nb.pos[id];f[id][0]+=(500-p.x)*.004;f[id][1]+=(320-p.y)*.006;
+      p.x+=Math.max(-14,Math.min(14,f[id][0]*step));p.y+=Math.max(-14,Math.min(14,f[id][1]*step));
+      p.x=Math.max(60,Math.min(940,p.x));p.y=Math.max(40,Math.min(600,p.y));
+    });
+  }
+  if(iter>=200){
+    const xs=ids.map(i=>nb.pos[i].x),ys=ids.map(i=>nb.pos[i].y);
+    const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    const sx=860/((x1-x0)||1),sy=500/((y1-y0)||1);
+    ids.forEach(id=>{const p=nb.pos[id];p.x=70+(p.x-x0)*sx;p.y=60+(p.y-y0)*sy;});
+  }
+}
+const GROUP=f=>f.kind==='pack'?'pack':f.kind==='gap'?'gap':f.kind==='note'?'note':'mat';
+const fcolor=f=>f.kind==='pack'?'#d9a400':f.kind==='gap'?'var(--gapc)':`var(--${f.role})`;
+function bd(p,q,hw,hh){
+  const dx=q.x-p.x,dy=q.y-p.y;if(!dx&&!dy)return p;
+  const t=Math.min(dx?hw/Math.abs(dx):1e9,dy?hh/Math.abs(dy):1e9);
+  return {x:p.x+dx*t,y:p.y+dy*t};
+}
+/* opts: nodes[], pos, w,h, labels, hlm[], hlg[], sel, mini */
+function drawGraph(nb,o){
+  const set=new Set(o.nodes),pos=o.pos,mini=o.mini;
+  const dim=(o.hlm&&o.hlm.length)||(o.hlg&&o.hlg.length);
+  const hm=new Set(o.hlm||[]),hg=new Set(o.hlg||[]);
+  const dims=id=>{const w=nb.con[id]?(nb.con[id].label.length*6.9+22):0;return nb.con[id]?[w/2,12]:[mini?6:7,mini?6:7];};
+  let es='',ns='';
+  nb.edges.forEach(e=>{
+    if(!set.has(e[0])||!set.has(e[1])||!pos[e[0]]||!pos[e[1]])return;
+    const [aw,ah]=dims(e[0]),[bw,bh]=dims(e[1]);
+    const a=bd(pos[e[0]],pos[e[1]],aw+1,ah+1),b=bd(pos[e[1]],pos[e[0]],bw+(e[2]==='pre'?4:1),bh+(e[2]==='pre'?4:1));
+    const on=dim&&(hm.has(e[0])||hg.has(e[0]))&&(hm.has(e[1])||hg.has(e[1]));
+    es+=`<line class="ge ${e[2]}${on?' nbh':''}" data-a="${e[0]}" data-b="${e[1]}" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" ${e[2]==='pre'?'marker-end="url(#ar)"':''}/>`;
+  });
+  o.nodes.forEach(id=>{
+    const p=pos[id];if(!p)return;
+    const isM=hm.has(id),isG=hg.has(id),cls=(isM?' m':'')+((isM||isG)?' nbh':'')+(o.sel===id?' sel':'');
+    const nbr=neighbors(nb,id).join(',');
+    if(nb.con[id]){
+      const l=nb.con[id].label,w=l.length*6.9+22;
+      ns+=`<g class="gn c${cls}" data-act="gnode" data-a="${id}" data-id="${id}" data-nbr="${nbr}" tabindex="0"><title>${esc(l)}</title>${isM?`<rect class="halo-m" x="${(p.x-w/2-5).toFixed(1)}" y="${(p.y-17).toFixed(1)}" width="${w+10}" height="34" rx="17"/>`:''}${isG?`<rect class="halo-g" x="${(p.x-w/2-5).toFixed(1)}" y="${(p.y-17).toFixed(1)}" width="${w+10}" height="34" rx="17"/>`:''}<rect x="${(p.x-w/2).toFixed(1)}" y="${(p.y-12).toFixed(1)}" width="${w}" height="24" rx="12"/><text x="${p.x.toFixed(1)}" y="${(p.y+4.3).toFixed(1)}" text-anchor="middle">${esc(l)}</text></g>`;
+    }else{
+      const f=nb.files[id],r=mini?6:7,col=fcolor(f);
+      const shape=f.kind==='pack'?`<path d="M${p.x} ${p.y-r-2}L${p.x+r+2} ${p.y}L${p.x} ${p.y+r+2}L${p.x-r-2} ${p.y}z" fill="${col}" stroke="var(--panel)"/>`:`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${col}" stroke="var(--panel)"/>`;
+      const halo=isM?`<circle class="halo-m" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r+7}"/>`:isG?`<circle class="halo-g" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r+7}"/>`:'';
+      const lab=(o.labels||isM||isG||o.sel===id)&&!mini?`<text x="${p.x.toFixed(1)}" y="${(p.y+r+14).toFixed(1)}" text-anchor="middle">${esc(f.title.length>22?f.title.slice(0,21)+'…':f.title)}</text>`:'';
+      ns+=`<g class="gn f${cls}" data-act="gnode" data-a="${id}" data-id="${id}" data-nbr="${nbr}" tabindex="0"><title>${esc(f.title)}</title>${halo}${shape}${lab}</g>`;
+    }
+  });
+  return `<svg viewBox="0 0 ${o.w} ${o.h}" ${o.mini?'':'data-g="1"'} class="${dim&&!mini?'dimmed':''}" role="img" aria-label="Knowledge graph"><defs><marker id="ar${mini?'m':''}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker></defs>${es.replace(/url\(#ar\)/g,`url(#ar${mini?'m':''})`)}${ns}</svg>`;
+}
+function constellation(seed){
+  const r=rng(seed),pts=[];for(let i=0;i<9;i++)pts.push([16+r()*208,12+r()*92]);
+  let ln='';pts.forEach((p,i)=>{pts.slice(0,i).map((q,j)=>[Math.hypot(p[0]-q[0],p[1]-q[1]),j]).sort((a,b)=>a[0]-b[0]).slice(0,2).forEach(d=>{const q=pts[d[1]];ln+=`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}"/>`;});});
+  const dots=pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(2+r()*2.2).toFixed(1)}"/>`).join('');
+  return `<svg viewBox="0 0 240 118" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="#fff" stroke-opacity=".3">${ln}</g><g fill="#fff" fill-opacity=".62">${dots}</g></svg>`;
+}
+
+/* ---------- study packs ---------- */
+function autoPack(nb,chId){
+  const fs=filesIn(nb,chId).filter(f=>f.kind!=='pack'&&f.kind!=='gap');
+  const cons=conceptsIn(nb,chId);
+  const sents=[];
+  fs.forEach(f=>f.body.forEach(b=>{if(b[0]!=='p')return;b[1].split(/(?<=[.!?])\s+/).forEach(s=>sents.push({s,f}));}));
+  const summary=[].concat(...fs.filter(f=>f.role==='official').map(f=>f.body.filter(b=>b[0]==='p').map(b=>b[1]))).filter(Boolean).slice(0,5);
+  const cards=[],quiz=[];
+  cons.forEach(c=>{
+    const hit=sents.find(x=>new RegExp('\\[\\['+c+'\\|').test(x.s));
+    if(!hit)return;
+    if(cards.length<6)cards.push([`What do the slides say about ${nb.con[c].label}?`,plain(hit.s),c]);
+    if(quiz.length<4){
+      const m=[...hit.s.matchAll(WL)].find(x=>x[1]===c);
+      const stem=plain(hit.s.replace(m[0],'_____'));
+      const ans=cap(m[2]);
+      const others=Object.values(nb.con).filter(x=>x.id!==c).map(x=>x.label).filter(l=>l.toLowerCase()!==ans.toLowerCase());
+      const r=rng(c.length*31+quiz.length);
+      const picks=others.sort(()=>r()-.5).slice(0,3);
+      const opts=[ans,...picks];opts.sort(()=>r()-.5);
+      if(opts.length>=3)quiz.push({q:'Fill the blank: '+stem,o:opts,a:opts.indexOf(ans),c,why:`From “${hit.f.title}”.`});
+    }
+  });
+  return {cons,sim:null,summary,cards,quiz,auto:true};
+}
+function packProg(nb,chId){
+  const pk=nb.packs[chId],ps=nb.st.ps[chId];if(!pk||!ps)return 0;
+  const parts=pk.parts||{summary:1,cards:1,quiz:1,sim:1};const f=[];
+  if(parts.summary&&pk.summary.length)f.push(ps.read?1:0);
+  if(parts.cards&&pk.cards.length)f.push(ps.known.length/pk.cards.length);
+  if(parts.quiz&&pk.quiz.length)f.push(Object.keys(ps.ans).length/pk.quiz.length);
+  if(parts.sim&&pk.sim)f.push(ps.sim?1:0);
+  return f.length?Math.round(f.reduce((a,b)=>a+b,0)/f.length*100):0;
+}
+function nbProgress(nb){
+  const ready=nb.chs.filter(c=>!c.special&&!c.wait);
+  const packs=ready.filter(c=>nb.packs[c.id]);
+  if(!packs.length)return nb.meta.base||0;
+  const own=packs.reduce((a,c)=>a+packProg(nb,c.id),0);
+  return Math.max(nb.meta.base||0,Math.round(own/ready.length));
+}
+function partsFrom(t){
+  t=t.toLowerCase();
+  const p={summary:/summar|overview|recap/.test(t),cards:/flash|card/.test(t),quiz:/quiz|question|test me|practice/.test(t),sim:/simulat|interactive|slider|calculator|walkthrough|visual/.test(t)};
+  return Object.values(p).some(Boolean)?p:{summary:true,cards:true,quiz:true,sim:true};
+}
+
+'use strict';
+/* ---------- state ---------- */
+const S={
+  view:'home',nbId:null,nbs:{},
+  cfg:{theme:'light',accent:'#2d3dbd',font:'serif',fs:17,narrow:false,statusbar:true,labels:true,gShow:{concept:true,mat:true,note:true,pack:true,gap:true},packsSrc:false,preset:'obsidian'},
+  ui:{left:true,right:true,rtab:'ask',appearance:false,gp:false},
+  home:{sort:'manual',layout:'grid',q:'',collapsed:{},secs:[{id:'s5',name:'This semester'},{id:'s4',name:'Last semester'},{id:'pers',name:'Personal'}],order:NBMETA.map(m=>m.id)},
+  menu:null,modal:null,pal:null,toast:null,rename:null,askDraft:'',undo:null,drag:null,dragOver:null,dragMoved:0,homeSync:false
+};
+const NB=()=>S.nbs[S.nbId];
+const META=id=>NBMETA.find(m=>m.id===id);
+const F=(nb,id)=>nb.files[id];
+const pl=(n,w)=>n+' '+w+(n===1?'':'s');
+const fmtDur=s=>s>=1?s.toFixed(2)+' s':(s*1000).toFixed(s*1000<10?2:1)+' ms';
+
+function stats(nb){
+  const fs=Object.values(nb.files);
+  return {ch:nb.chs.filter(c=>!c.special&&!c.wait).length,mat:fs.filter(f=>f.origin==='synced'||f.kind==='paper').length,notes:fs.filter(f=>f.kind==='note'||f.kind==='gap').length,packs:fs.filter(f=>f.kind==='pack').length,
+    con:Object.keys(nb.con).length,links:nb.edges.length,news:fs.filter(f=>f.new).length};
+}
+
+/* ================= HOME ================= */
+function sortList(ids){
+  const H=S.home,m=id=>META(id);
+  if(H.sort==='manual')return ids;
+  const a=ids.slice();
+  if(H.sort==='name')a.sort((x,y)=>m(x).name.localeCompare(m(y).name));
+  else if(H.sort==='recent')a.sort((x,y)=>m(x).opened-m(y).opened);
+  else if(H.sort==='due')a.sort((x,y)=>m(x).dueN-m(y).dueN);
+  else if(H.sort==='progress')a.sort((x,y)=>nbProgress(S.nbs[y])-nbProgress(S.nbs[x]));
+  return a;
+}
+function syncLabel(m){return m.lms?`${ic('sync',13)}<span>${m.last==='Archived'?'Archived':'Synced '+m.last}</span>`:`${ic('hand',13)}<span>Manual only</span>`;}
+function cardHtml(m){
+  const nb=S.nbs[m.id],st=stats(nb),pr=nbProgress(nb);
+  const ren=S.rename&&S.rename.k==='nb'&&S.rename.id===m.id;
+  const nm=ren?`<input class="ren" id="ren" value="${esc(m.name)}" aria-label="Notebook name">`:esc(m.name);
+  return `<div class="card${S.drag===m.id?' drag':''}${S.dragOver==='n:'+m.id?' dropt':''}" draggable="true" data-drag="${m.id}" data-dropnb="${m.id}" data-act="openNb" data-a="${m.id}" data-ctx="nb:${m.id}" tabindex="0" role="button" aria-label="Open ${esc(m.name)}">
+    <div class="cover" style="background:${m.color}">${constellation(m.seed)}<span class="ico">${m.icon}</span><button class="mb" data-act="menuNb" data-a="${m.id}" aria-label="Notebook options">${ic('more')}</button></div>
+    <div class="bd"><h3>${nm}</h3>
+      <div class="meta">${pl(st.ch,'chapter')}, ${pl(st.mat,'material')}, ${pl(st.notes,'note')}</div>
+      <div class="bar" title="${pr}% studied"><i style="width:${pr}%"></i></div>
+      <div class="foot">${m.syncing?`<span class="dot sp"></span><span>Importing from LMS…</span>`:syncLabel(m)}${st.news?`<span class="chip new">${st.news} new</span>`:''}</div>
+      ${m.due?`<div class="foot"><span class="chip ${m.dueN<=14?'warn':''}">${ic('clock',12)}${esc(m.due)}</span></div>`:''}
+    </div></div>`;
+}
+function rowHtml(m){
+  const nb=S.nbs[m.id],st=stats(nb),pr=nbProgress(nb);
+  const ren=S.rename&&S.rename.k==='nb'&&S.rename.id===m.id;
+  return `<div class="lrow${S.dragOver==='n:'+m.id?' dropt':''}" draggable="true" data-drag="${m.id}" data-dropnb="${m.id}" data-act="openNb" data-a="${m.id}" data-ctx="nb:${m.id}" tabindex="0" role="button">
+    <span class="li" style="background:${m.color}">${m.icon}</span>
+    <div style="min-width:0"><div class="t">${ren?`<input class="ren" id="ren" value="${esc(m.name)}">`:esc(m.name)}</div><div class="c">${m.due?esc(m.due):st.ch+' chapters'}</div></div>
+    <div class="c">${pl(st.mat,'material')}, ${pl(st.notes,'note')}</div>
+    <div><div class="bar"><i style="width:${pr}%"></i></div><div class="c">${pr}% studied</div></div>
+    <div class="c" style="display:flex;gap:6px;align-items:center">${syncLabel(m)}</div>
+    <button class="ib" data-act="menuNb" data-a="${m.id}" aria-label="Notebook options">${ic('more')}</button></div>`;
+}
+function homeHtml(){
+  const H=S.home,q=H.q.trim().toLowerCase();
+  const nNew=Object.values(S.nbs).reduce((a,nb)=>a+stats(nb).news,0);
+  let secs='';
+  H.secs.forEach(sec=>{
+    let ids=H.order.filter(id=>META(id).sec===sec.id&&(!q||META(id).name.toLowerCase().includes(q)));
+    ids=sortList(ids);
+    const col=H.collapsed[sec.id];
+    const ren=S.rename&&S.rename.k==='sec'&&S.rename.id===sec.id;
+    const addCard=sec.id===H.secs[0].id&&!q?`<div class="card add" data-act="newNb" role="button" tabindex="0"><span class="plus">${ic('plus',22)}</span><b>New notebook</b><span class="muted">Connect an LMS course or start empty</span></div>`:'';
+    const body=col?'':(ids.length||addCard?(H.layout==='grid'?`<div class="grid">${ids.map(id=>cardHtml(META(id))).join('')}${addCard}</div>`:`<div class="list">${ids.map(id=>rowHtml(META(id))).join('')}</div>`):`<div class="empty-sec">${q?'No notebook matches this search.':'Nothing here yet. Drag a notebook into this section.'}</div>`);
+    secs+=`<section class="sec${S.dragOver==='s:'+sec.id?' dropt':''}" data-dropsec="${sec.id}" data-ctx="sec:${sec.id}">
+      <div class="sec-h"><button class="tg${col?' c':''}" data-act="secTog" data-a="${sec.id}" aria-expanded="${!col}">${ic('chev',16)}${ren?`<input class="ren" id="ren" value="${esc(sec.name)}" style="width:200px">`:`<h2 data-dbl="sec:${sec.id}">${esc(sec.name)}</h2>`}</button><span class="n">${ids.length}</span><span class="sp"></span>
+      <button class="ib" data-act="newNb" data-a="${sec.id}" aria-label="New notebook in ${esc(sec.name)}" title="New notebook here">${ic('plus')}</button>
+      <button class="ib" data-act="menuSec" data-a="${sec.id}" aria-label="Section options">${ic('more')}</button></div>${body}</section>`;
+  });
+  return `<div class="hm" data-keep="hm"><header class="hm-top">
+    <div class="logo"><i>${ic('graph',17)}</i><span>Coursebase</span></div>
+    <div class="sbox">${ic('search',16)}<input class="inp" id="hq" placeholder="Search notebooks" value="${esc(H.q)}" aria-label="Search notebooks"></div>
+    <span class="chip ok" title="All data in this mockup is simulated"><span class="dot"></span>Synced 4 min ago</span><span class="avatar" title="Aidam">A</span></header>
+    <div class="hm-wrap">
+      <h1 class="hm-title">Your notebooks</h1>
+      <p class="lead">One notebook per course. Materials sync in from your LMS or come from you, and every note joins the same graph that your AI reads on every answer.</p>
+      <div class="syncline">${S.homeSync?`<span class="dot sp"></span><span>Checking your LMS…</span>`:`${ic('sync',16)}<span><b>Your LMS is checked every hour.</b> The last check found ${nNew} new item${nNew===1?'':'s'}.</span><button class="btn sm" data-act="syncAll">Check now</button>`}</div>
+      <div class="tools">
+        <label class="sr" for="sortsel">Sort notebooks</label>
+        <select class="sel" id="sortsel" data-chg="sort" aria-label="Sort notebooks"><option value="manual"${H.sort==='manual'?' selected':''}>Sort: My order</option><option value="recent"${H.sort==='recent'?' selected':''}>Sort: Recently opened</option><option value="name"${H.sort==='name'?' selected':''}>Sort: Name</option><option value="due"${H.sort==='due'?' selected':''}>Sort: Next deadline</option><option value="progress"${H.sort==='progress'?' selected':''}>Sort: Most studied</option></select>
+        <span class="seg" role="group" aria-label="Layout"><button class="${H.layout==='grid'?'on':''}" data-act="layout" data-a="grid" aria-label="Grid">${ic('grid',16)}Grid</button><button class="${H.layout==='list'?'on':''}" data-act="layout" data-a="list" aria-label="List">${ic('list',16)}List</button></span>
+        <span class="sp"></span>
+        <button class="btn" data-act="secNew">${ic('folderplus',17)}New section</button>
+        <button class="btn pri" data-act="newNb">${ic('plus',17)}New notebook</button>
+      </div>${secs}
+      <p class="muted" style="margin-top:34px;font-size:12.5px">Mockup with simulated data. Drag notebooks between sections, right-click for more, open Computer Networks for the full walkthrough.</p>
+    </div></div>`;
+}
+
+/* ================= WORKSPACE ================= */
+function ribbon(nb){
+  const cur=nb.st.tabs[nb.st.cur];
+  const b=(i,act,lab,on,a)=>`<button class="ib${on?' on':''}" data-act="${act}"${a?` data-a="${a}"`:''} aria-label="${lab}" title="${lab}">${ic(i,20)}</button>`;
+  return `<nav class="ribbon" aria-label="Tools">${b('home','home','Back to your notebooks')}${b('files','toggleLeft','Show or hide files',S.ui.left)}${b('graph','graphTab','Graph view',cur&&cur.t==='graph')}${b('search','pal','Quick switcher (Ctrl K)')}${b('spark','openGen','Generate a study pack')}${b('sync','sync','Check LMS now')}<span class="sp"></span>${b('panelR','toggleRight','Show or hide the side panel',S.ui.right)}${b('sliders','appearance','Appearance and layout',S.ui.appearance)}</nav>`;
+}
+function fileRow(nb,f){
+  const cur=nb.st.tabs[nb.st.cur],on=cur&&cur.t==='file'&&cur.id===f.id;
+  const ren=S.rename&&S.rename.k==='file'&&S.rename.id===f.id&&S.rename.at!=='h1';
+  const pc=f.kind==='pack'?`<span class="pc">${packProg(nb,f.pk)}%</span>`:'';
+  return `<div class="tr${on?' on':''}${f.kind==='pack'?' pack':''}${f.kind==='gap'?' gap':''}" data-act="file" data-a="${f.id}" data-ctx="file:${f.id}" tabindex="0" role="button">${ic(fileIcon(f),15)}<span class="t">${ren?`<input class="ren" id="ren" value="${esc(f.title)}">`:esc(f.title)}</span>${pc}${f.new?'<span class="nw" title="New since your last visit"></span>':''}${f.kind!=='pack'&&f.kind!=='gap'?`<span class="rd ${f.role}" title="${ROLE_L[f.role]}"></span>`:''}${f.origin==='synced'?`<span title="Synced from LMS" style="color:var(--ink3);display:grid">${ic('sync',12)}</span>`:''}</div>`;
+}
+function explorer(nb){
+  const cur=nb.st.tabs[nb.st.cur];
+  const rows=nb.chs.map(ch=>{
+    const fs=filesIn(nb,ch.id).sort((a,b)=>(b.kind==='pack')-(a.kind==='pack'));
+    const open=ch.open;
+    const on=cur&&cur.t==='chapter'&&cur.id===ch.id;
+    const ren=S.rename&&S.rename.k==='ch'&&S.rename.id===ch.id;
+    const name=ren?`<input class="ren" id="ren" value="${esc(ch.t)}">`:esc(ch.special?ch.t:`Ch ${chNum(nb,ch.id)} ${ch.t}`);
+    if(ch.special==='src'&&!fs.length)return '';
+    if(ch.special==='gap'&&!fs.length)return `<div class="fold" style="opacity:.7"><span class="chev"></span><span class="t">${ic('alert',14)} Gap notes</span></div><div class="wait">${ic('alert',14)}<span>Missed quiz questions are saved here and read by your AI.</span></div>`;
+    const acts=ch.special?'':`<span class="acts"><button class="ib" data-act="newNote" data-a="${ch.id}" aria-label="New note in this chapter" title="New note">${ic('plus',14)}</button>${ch.wait?'':`<button class="ib" data-act="openGen" data-a="${ch.id}" aria-label="Generate a study pack" title="Generate study pack">${ic('spark',14)}</button>`}<button class="ib" data-act="menuCh" data-a="${ch.id}" aria-label="Chapter options">${ic('more',14)}</button></span>`;
+    return `<div class="fold${open?'':' c'}${on?' on':''}" data-act="${ch.special?'chTog':'chapter'}" data-a="${ch.id}" data-ctx="ch:${ch.id}" tabindex="0" role="button"><span class="chev" data-act="chTog" data-a="${ch.id}">${ic('chev',14)}</span><span class="t">${ch.special==='src'?ic('flag',14):ch.special==='gap'?ic('alert',14):''}<span class="tx">${name}</span></span>${acts}</div>`
+      +(open?(ch.wait&&!fs.length?`<div class="wait">${ic('clock',14)}<span>Waiting for slides. Your LMS is checked every hour, or <a class="cl" data-act="matOpen" data-a="${ch.id}">add something by hand</a>.</span></div>`:fs.map(f=>fileRow(nb,f)).join('')):'');
+  }).join('');
+  const sy=nb.st.sync;
+  return `<div><div class="ex-h"><button class="nm" data-act="home" title="Back to your notebooks"><span style="font-size:18px">${nb.meta.icon}</span><span class="nmt">${esc(nb.meta.name)}</span></button><button class="ib" data-act="newNote" aria-label="New note" title="New note">${ic('plus')}</button><button class="ib" data-act="matOpen" aria-label="Add material" title="Add material by hand">${ic('up')}</button></div>
+    <div class="ex-sync">${sy?`<span class="dot sp"></span><span>${sy.step===0?'Checking your LMS…':'Found changes, updating the graph…'}</span>`:nb.meta.lms?`<span class="dot"></span><span>Synced ${nb.st.last}</span><span class="sp"></span><button class="btn sm ghost" data-act="sync">Check now</button>`:`${ic('hand',14)}<span>Manual notebook</span>`}</div>
+    <div class="tree" data-keep="tree">${rows}</div></div>`;
+}
+function tabInfo(nb,t){
+  if(t.t==='graph')return {i:'graph',n:'Graph'};
+  if(t.t==='concept')return {i:'dot',n:nb.con[t.id]?nb.con[t.id].label:'Concept'};
+  if(t.t==='chapter')return {i:'folder',n:chName(nb,t.id)};
+  const f=F(nb,t.id);return {i:fileIcon(f),n:f.title};
+}
+function tabsHtml(nb){
+  const st=nb.st;
+  return `<div class="tabs" role="tablist">${st.tabs.map((t,i)=>{const x=tabInfo(nb,t);return `<div class="tab${i===st.cur?' on':''}" role="tab" aria-selected="${i===st.cur}" data-act="tab" data-a="${i}" tabindex="0">${ic(x.i,15)}<span class="tt">${esc(x.n)}</span><button class="x" data-act="closeTab" data-a="${i}" aria-label="Close tab">${ic('x',13)}</button></div>`;}).join('')}</div>`;
+}
+function relatedFiles(nb,fid){
+  const mine=new Set(nb.edges.filter(e=>e[2]==='in'&&e[0]===fid).map(e=>e[1]));const out={};
+  nb.edges.forEach(e=>{if(e[2]==='in'&&mine.has(e[1])&&e[0]!==fid&&nb.files[e[0]]){(out[e[0]]=out[e[0]]||[]).push(e[1]);}});
+  return Object.entries(out).sort((a,b)=>b[1].length-a[1].length).slice(0,6);
+}
+function blocksHtml(f,hl){
+  return f.body.map((b,i)=>{
+    if(b[0]==='h'&&i===0&&b[1]===f.title)return '';
+    const cls=`blk${hl===i?' hl':''}`;
+    return b[0]==='h'?`<div class="${cls}" data-b="${i}"><h2>${rich(b[1])}</h2></div>`:`<div class="${cls}${b[0]==='li'?' li':''}" data-b="${i}"><p>${rich(b[1])}</p></div>`;
+  }).join('');
+}
+function detectCons(nb,text){
+  const found=new Set();[...text.matchAll(WL)].forEach(m=>{if(nb.con[m[1]])found.add(m[1]);});
+  Object.keys(nb.con).forEach(c=>{if(keyFor(nb,c).test(text))found.add(c);});return [...found];
+}
+const consChips=(nb,ids)=>ids.length?`Links to ${ids.map(c=>`<span class="chip acc">${esc(nb.con[c].label)}</span>`).join(' ')}`:'<span class="muted">No concepts detected yet. Name one and it joins the graph.</span>';
+function briefBlock(nb,f){
+  const st=nb.st,b1=nb.files.b1,d1=nb.files.d1;
+  if(!b1||!d1||(f.id!=='b1'&&f.id!=='d1'))return '';
+  const stale=st.check&&st.check.ver!==b1.ver;
+  let h=`<div class="sect"><h3>Check the draft against the brief</h3><p class="muted" style="margin:0 0 10px;font-size:13.5px">It points at what is covered, what differs and what to double-check. It never writes or grades your work.</p>`;
+  h+=`<button class="btn" data-act="check">${ic('check',16)}${st.check?'Run the check again':'Check “'+esc(d1.title)+'”'}</button>`;
+  if(stale)h+=`<div class="banner warn" style="margin-top:12px">${ic('alert',16)}<span>The brief changed from v${st.check.ver} to v${b1.ver} after this check, so the results below may be out of date.</span></div>`;
+  if(st.check){
+    const v=st.check.ver,rows=[['Covered','Go-Back-N is implemented in the draft.','d1#1'],['Covered','Two RTT values are used (25 ms and 60 ms).','d1#1'],['Different method','The brief asks for utilization for N = 1 to 16. Your draft measures it in simulation while the lecture gives a formula. Both are fine; say which one you used.','b1#2']];
+    if(v>=2)rows.push(['Check','New in v2: compare Go-Back-N with Selective Repeat and add a utilization plot. Your draft has neither yet.','b1#4']);
+    rows.push(['Reminder','Due 14 Nov, 23:59.',`b1#${v>=2?5:4}`]);
+    const cl={Covered:'ok','Different method':'acc',Check:'warn',Reminder:''};
+    h+=`<div class="chk">${rows.map(r=>`<div class="ckr"><span class="chip ${cl[r[0]]}">${r[0]}</span><div class="tx">${esc(r[1])} <button class="cite" data-act="cite" data-a="${r[2].split('#')[0]}" data-b="${r[2].split('#')[1]}" aria-label="Open source">${r[2].startsWith('d1')?'draft':'brief'}</button></div></div>`).join('')}</div>`;
+  }
+  return h+'</div>';
+}
+function fileView(nb,f){
+  const st=nb.st,ed=st.edit&&st.edit.id===f.id;
+  const hl=st.cite&&st.cite.file===f.id?st.cite.block:-1;
+  const cons=nb.edges.filter(e=>e[2]==='in'&&e[0]===f.id).map(e=>e[1]);
+  const rel=relatedFiles(nb,f.id);
+  const ch=nb.chs.find(c=>c.id===f.ch);
+  const ren=S.rename&&S.rename.k==='file'&&S.rename.id===f.id&&S.rename.at==='h1';
+  let h=`<div class="note"><div class="crumbs"><a data-act="home">Library</a><span>/</span><a data-act="home">${esc(nb.meta.name)}</a><span>/</span><a data-act="chapter" data-a="${f.ch}">${esc(chName(nb,f.ch))}</a></div>
+  <h1${f.edit?` data-dbl="file:${f.id}" title="Double-click to rename"`:''}>${ren?`<input class="ren" id="ren" value="${esc(f.title)}" style="font:inherit;height:auto">`:esc(f.title)}</h1>
+  <div class="props"><span class="k">Source</span><span class="v"><span class="chip ${f.kind==='gap'?'bad':f.role}">${f.kind==='gap'?'Gap note':ROLE_L[f.role]}</span>${f.kind==='paper'&&f.role==='older'?'<span class="muted">Older material loses to official slides when they disagree.</span>':''}</span>
+  <span class="k">Origin</span><span class="v"><span class="chip">${f.origin==='synced'?ic('sync',12):f.origin==='manual'?ic('hand',12):ic('spark',12)}${ORIGIN_L[f.origin]}</span>${f.ver?`<span class="chip">v${f.ver}${f.upd?' updated':''}</span>`:''}</span>
+  <span class="k">Chapter</span><span class="v"><a class="cl" data-act="chapter" data-a="${f.ch}">${esc(chName(nb,f.ch))}</a></span>
+  <span class="k">Status</span><span class="v"><button class="chip btnlike ${['','ok','acc'][f.status==='todo'?0:f.status==='rev'?1:2]}" data-act="status" data-a="${f.id}" title="Click to change">${STATUS[f.status==='todo'?0:f.status==='rev'?1:2]}</button></span>
+  <span class="k">Updated</span><span class="v">${esc(f.when)}</span></div>`;
+  if(f.origin==='synced')h+=`<div class="banner">${ic('sync',16)}<span class="sp">Synced from your LMS and read only. Your own notes can link to it.</span></div>`;
+  if(ed){
+    h+=`<textarea class="ed" id="edta" rows="12" aria-label="Edit note" placeholder="Write here. Mention a concept and it joins the graph.">${esc(st.edit.text)}</textarea>
+    <div class="edfoot"><span id="edcons">${consChips(nb,detectCons(nb,st.edit.text))}</span><span style="flex:1"></span><button class="btn sm ghost" data-act="editCancel">Cancel</button><button class="btn sm pri" data-act="editDone">Save</button></div>`;
+  }else{
+    h+=`<div class="body">${blocksHtml(f,hl)||'<p class="muted">Empty note.</p>'}</div>`;
+    if(f.edit)h+=`<div style="margin-top:16px"><button class="btn sm" data-act="editStart" data-a="${f.id}">${ic('edit',14)}Edit</button></div>`;
+  }
+  h+=briefBlock(nb,f);
+  h+=`<div class="sect"><h3>Concepts in this file</h3><div class="chips">${cons.length?cons.map(c=>`<button class="chip acc btnlike" data-act="concept" data-a="${c}">${esc(nb.con[c].label)}</button>`).join(''):'<span class="muted">None yet.</span>'}</div></div>`;
+  if(rel.length)h+=`<div class="sect"><h3>Connected through the graph</h3>${rel.map(([id,cs])=>`<div class="lnk" data-act="file" data-a="${id}" role="button" tabindex="0">${ic(fileIcon(nb.files[id]),15)}<span style="flex:1">${esc(nb.files[id].title)}</span><span class="muted" style="font-size:12.5px">${cs.slice(0,2).map(c=>esc(nb.con[c].label)).join(', ')}</span></div>`).join('')}</div>`;
+  return h+'</div>';
+}
+function conceptView(nb,cid){
+  const c=nb.con[cid];if(!c)return '<div class="welcome">Concept not found.</div>';
+  const fs=rankFiles(nb,filesFor(nb,cid,S.cfg)),pre=prereqsOf(nb,cid),nx=nextOf(nb,cid);
+  const snip=f=>{const b=f.body.find(b=>new RegExp('\\[\\['+cid+'\\|').test(b[1]));return b?`<div class="snip">${rich(b[1])}</div>`:'';};
+  return `<div class="note"><div class="crumbs"><a data-act="home">Library</a><span>/</span><a data-act="home">${esc(nb.meta.name)}</a><span>/</span><span>Concept</span></div>
+  <h1>${esc(c.label)}</h1>
+  <p class="muted" style="margin:0 0 18px;font-family:var(--ui);font-size:14px">A node in this notebook’s graph. Everything that mentions it is connected, and your AI follows these links.</p>
+  <button class="btn" data-act="askAbout" data-a="${cid}">${ic('spark',16)}Ask about ${esc(c.label)}</button>
+  <div class="sect"><h3>Needs first</h3><div class="rel">${pre.length?pre.map(p=>`<button class="chip acc btnlike" data-act="concept" data-a="${p}">${esc(nb.con[p].label)}</button>`).join(''):'<span class="muted">Nothing. This is a starting point.</span>'}</div></div>
+  <div class="sect"><h3>Leads to</h3><div class="rel">${nx.length?nx.map(p=>`<button class="chip acc btnlike" data-act="concept" data-a="${p}">${esc(nb.con[p].label)}</button>`).join(''):'<span class="muted">Nothing yet.</span>'}</div></div>
+  <div class="sect"><h3>Appears in ${fs.length} file${fs.length===1?'':'s'}</h3>${fs.map(id=>{const f=nb.files[id];return `<div style="margin-bottom:10px"><div class="lnk" data-act="file" data-a="${id}" role="button" tabindex="0">${ic(fileIcon(f),15)}<span style="flex:1">${esc(f.title)}</span><span class="chip ${f.kind==='gap'?'bad':f.role}">${f.kind==='gap'?'Gap note':ROLE_L[f.role]}</span></div>${snip(f)}</div>`;}).join('')||'<span class="muted">No file mentions this yet.</span>'}</div></div>`;
+}
+function chapView(nb,chId){
+  const ch=nb.chs.find(c=>c.id===chId);if(!ch)return '';
+  const fs=filesIn(nb,chId),pack=fs.find(f=>f.kind==='pack'),others=fs.filter(f=>f.kind!=='pack');
+  const ts=nb.st.tsort;
+  others.sort((a,b)=>{const k=ts.col==='role'?(ROLE_RANK[a.role]-ROLE_RANK[b.role]):ts.col==='status'?(a.status>b.status?1:-1):a.title.localeCompare(b.title);return k*ts.dir;});
+  const cons=conceptsIn(nb,chId);
+  const arrow=c=>ts.col===c?(ts.dir>0?' ↑':' ↓'):'';
+  let h=`<div class="cv"><div class="crumbs"><a data-act="home">Library</a><span>/</span><a data-act="home">${esc(nb.meta.name)}</a></div>
+  <h1>${esc(chName(nb,chId))}</h1>
+  <div class="muted">${others.length} file${others.length===1?'':'s'}${ch.special||!nb.meta.lms?'':`, last LMS check ${nb.st.last}`}</div>`;
+  if(!ch.special){
+    if(!fs.length)h+=`<div class="packcta"><span class="big">${ic('clock',24)}</span><div class="tx"><h3>${ch.wait?'Waiting for slides':'Nothing in this chapter yet'}</h3><p>${ch.wait?'Nothing has been posted for this chapter yet. Your LMS is checked every hour, and anything you add by hand joins the graph right away.':'Add a material or write a note, then generate a study pack from it.'}</p></div><button class="btn" data-act="matOpen" data-a="${chId}">${ic('up',16)}Add material</button></div>`;
+    else if(pack){const pr=packProg(nb,chId);h+=`<div class="packcta"><span class="big">${ic('spark',24)}</span><div class="tx"><h3>${esc(pack.title)}</h3><p>Summary, flashcards, quiz and simulator, saved as a file in this chapter. ${pr}% studied.</p><div class="bar" style="margin-top:8px;max-width:260px"><i style="width:${pr}%"></i></div></div><button class="btn" data-act="openGen" data-a="${chId}">Regenerate</button><button class="btn pri" data-act="file" data-a="${pack.id}">Open study pack</button></div>`;}
+    else h+=`<div class="packcta"><span class="big">${ic('spark',24)}</span><div class="tx"><h3>Generate a study pack for this chapter</h3><p>One prompt builds a summary, flashcards, a quiz and an interactive simulator from the files below. It is saved here as a file and linked into your graph, so nothing is scattered across other chats.</p></div><button class="btn pri" data-act="openGen" data-a="${chId}">${ic('spark',16)}Generate study pack</button></div>`;
+  }
+  if(others.length||pack){
+    h+=`<div class="tblw"><table class="tbl"><thead><tr><th data-act="tsort" data-a="name">Name${arrow('name')}</th><th data-act="tsort" data-a="role">Source${arrow('role')}</th><th>Origin</th><th data-act="tsort" data-a="status">Status${arrow('status')}</th><th>Updated</th></tr></thead><tbody>`;
+    h+=(pack?[pack]:[]).concat(others).map(f=>`<tr class="rw" data-act="file" data-a="${f.id}" tabindex="0"><td><span class="nm">${ic(fileIcon(f),15)}${esc(f.title)}${f.new?' <span class="chip new">New</span>':''}</span></td><td>${f.kind==='pack'?'<span class="chip">Generated</span>':`<span class="chip ${f.kind==='gap'?'bad':f.role}">${f.kind==='gap'?'Gap note':ROLE_L[f.role]}</span>`}</td><td class="muted">${{synced:'From LMS',manual:'By you',generated:'Generated',gap:'Quiz'}[f.origin]}</td><td><button class="chip btnlike ${['','ok','acc'][f.status==='todo'?0:f.status==='rev'?1:2]}" data-act="status" data-a="${f.id}">${STATUS[f.status==='todo'?0:f.status==='rev'?1:2]}</button></td><td class="muted">${esc(f.when)}</td></tr>`).join('');
+    h+=`</tbody></table></div>`;
+  }
+  if(cons.length)h+=`<div class="sect"><h3>Concepts in this chapter</h3><div class="chips">${cons.map(c=>`<button class="chip acc btnlike" data-act="concept" data-a="${c}">${esc(nb.con[c].label)}</button>`).join('')}</div></div>`;
+  return h+'</div>';
+}
+
+/* ----- study pack ----- */
+function simCtl(kind,v,chId){
+  const sl=(k,lab,min,max,step,unit)=>`<label>${lab}<b><span data-lab="${k}">${v[k]}</span> ${unit}</b><input type="range" min="${min}" max="${max}" step="${step}" value="${v[k]}" data-sim="${k}" data-ch="${chId}" aria-label="${lab}"></label>`;
+  if(kind==='delay')return `<div class="ctrl">${sl('mb','File size',0.1,10,0.1,'MB')}${sl('mbps','Link rate',1,100,1,'Mbps')}${sl('km','Distance',100,10000,100,'km')}</div>`;
+  if(kind==='window')return `<div class="ctrl">${sl('n','Window size N',1,16,1,'packets')}${sl('rtt','Round-trip time',10,100,1,'ms')}${sl('l','Packet transmit time L/R',1,10,1,'ms')}</div>`;
+  return '';
+}
+const DNSSTEPS=['The browser asks the local resolver for www.example.com.','The resolver asks a root server. It points to the .com TLD servers.','The resolver asks a .com TLD server. It points to example.com’s authoritative server.','The authoritative server returns the IP address.','The resolver caches the answer and replies to the browser.'];
+function simOut(kind,v,chId){
+  if(kind==='delay'){
+    const bits=v.mb*8e6,tx=bits/(v.mbps*1e6),pr=v.km*1000/2e8;
+    return `<div class="readout"><div><div class="l">Bits to send</div><div class="v">${(bits/1e6).toFixed(1)} M</div></div><div><div class="l">Transmission delay L/R</div><div class="v">${fmtDur(tx)}</div></div><div><div class="l">Propagation delay d/s</div><div class="v">${fmtDur(pr)}</div></div><div><div class="l">Total, one hop</div><div class="v">${fmtDur(tx+pr)}</div></div></div><p class="muted" style="margin:12px 0 0;font-size:13px">${tx>pr?'Transmission dominates: a faster link helps.':'Propagation dominates: a faster link will not help, distance does.'}</p>`;
+  }
+  if(kind==='window'){
+    const U=Math.min(1,v.n*v.l/(v.rtt+v.l)),need=Math.ceil((v.rtt+v.l)/v.l);
+    let pk='';for(let i=0;i<16;i++)pk+=`<span class="pkt${i<v.n?' f':''}${i===need-1?' need':''}" title="${i<v.n?'In flight':'Idle'}"></span>`;
+    return `<div class="pipe" aria-label="Packets in flight">${pk}</div><div class="ubar" role="img" aria-label="Utilization ${Math.round(U*100)} percent"><i style="width:${(U*100).toFixed(0)}%"></i></div>
+    <div class="readout" style="margin-top:12px"><div><div class="l">Utilization</div><div class="v">${(U*100).toFixed(0)}%</div></div><div><div class="l">N that fills the pipe</div><div class="v">${need}</div></div><div><div class="l">Verdict</div><div class="v" style="font-size:15px">${v.n>=need?'Pipe is full':`Raise N by ${need-v.n}`}</div></div></div><p class="muted" style="margin:12px 0 0;font-size:13px">U = N · L/R / (RTT + L/R) = ${v.n} · ${v.l} / (${v.rtt} + ${v.l}), capped at 1. The outlined packet marks the smallest window that keeps the sender busy.</p>`;
+  }
+  const s=v.step;
+  return `<ol class="steps">${DNSSTEPS.map((t,i)=>`<li class="${i<=s?'d':''}"><span class="n">${i+1}</span><span>${t}</span></li>`).join('')}</ol><button class="btn sm pri" data-act="simStep" data-a="${chId}" ${s>=DNSSTEPS.length-1?'disabled':''}>Next step</button> <button class="btn sm" data-act="simReset" data-a="${chId}">Start over</button>`;
+}
+function simInit(kind){return kind==='delay'?{mb:1.5,mbps:12,km:2000}:kind==='window'?{n:3,rtt:25,l:5}:{step:0};}
+function packView(nb,f){
+  const chId=f.pk,pk=nb.packs[chId],ps=nb.st.ps[chId];
+  if(!pk)return '<div class="welcome">This pack has no content.</div>';
+  const parts=pk.parts||{summary:1,cards:1,quiz:1,sim:1};
+  const nQ=pk.quiz.length,aQ=Object.keys(ps.ans).length,cQ=Object.entries(ps.ans).filter(([i,o])=>pk.quiz[i]&&pk.quiz[i].a===o).length;
+  const pr=packProg(nb,chId);
+  const tiles=[];
+  if(parts.summary&&pk.summary.length)tiles.push(['sec-sum','Summary',ps.read?'Read':'Not read',ps.read?100:0]);
+  if(parts.cards&&pk.cards.length)tiles.push(['sec-cards','Flashcards',`${ps.known.length} of ${pk.cards.length} known`,ps.known.length/pk.cards.length*100]);
+  if(parts.quiz&&nQ)tiles.push(['sec-quiz','Quiz',`${aQ} of ${nQ} answered`,aQ/nQ*100]);
+  if(parts.sim&&pk.sim)tiles.push(['sec-sim','Simulator',ps.sim?'Tried':'Not yet',ps.sim?100:0]);
+  let h=`<div class="pk"><div class="crumbs"><a data-act="home">Library</a><span>/</span><a data-act="home">${esc(nb.meta.name)}</a><span>/</span><a data-act="chapter" data-a="${chId}">${esc(chName(nb,chId))}</a></div>
+  <div class="pk-h"><div><h1>${esc(f.title)}</h1><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="chip">${ic('spark',12)}Generated</span><span class="muted">Built from ${(f.srcs||[]).length} file${(f.srcs||[]).length===1?'':'s'} in this chapter, ${f.when}</span></div></div><span class="sp"></span><button class="btn sm" data-act="openGen" data-a="${chId}">Regenerate</button></div>
+  <div class="bar" style="margin-top:16px" title="${pr}% studied"><i style="width:${pr}%"></i></div><div class="muted" style="margin-top:4px;font-size:13px">${pr}% studied</div>
+  <div class="prog4">${tiles.map(t=>`<a data-act="scroll" data-a="${t[0]}" tabindex="0"><div class="l"><span>${t[1]}</span></div><div class="v">${t[2]}</div><div class="bar"><i style="width:${t[3]}%"></i></div></a>`).join('')}</div>`;
+  if(parts.summary&&pk.summary.length){
+    h+=`<section class="psec" id="sec-sum"><h2>${ic('book',20)}Summary<span class="sp"></span>${ps.read?'<span class="chip ok">Read</span>':'<button class="btn sm" data-act="read">Mark as read</button>'}</h2><ul class="sum">${pk.summary.map(s=>`<li>${rich(s)}</li>`).join('')}</ul>${pk.note?`<div class="banner hl" style="margin-top:12px">${ic('alert',16)}<span>${esc(pk.note)}</span></div>`:''}</section>`;
+  }
+  if(parts.cards&&pk.cards.length){
+    h+=`<section class="psec" id="sec-cards"><h2>${ic('cards',20)}Flashcards<span class="sp"></span><span class="muted" style="font-size:13px;font-weight:500">Click a card to flip it</span></h2><div class="cards">${pk.cards.map((c,i)=>{const kn=ps.known.includes(i);return `<div class="fc${ps.flip[i]?' f':''}${kn?' k':''}" data-act="flip" data-a="${i}" role="button" tabindex="0" aria-label="Flashcard ${i+1}"><div class="in"><div class="fa"><div class="q">${esc(c[0])}</div><div class="row"><span>${nb.con[c[2]]?esc(nb.con[c[2]].label):''}</span>${kn?'<span class="chip ok">Known</span>':''}</div></div><div class="fb"><div class="a">${esc(c[1])}</div><div class="row"><button class="btn sm" data-act="again" data-a="${i}">Again</button><button class="btn sm pri" data-act="know" data-a="${i}">Knew it</button></div></div></div></div>`;}).join('')}</div></section>`;
+  }
+  if(parts.quiz&&nQ){
+    h+=`<section class="psec" id="sec-quiz"><h2>${ic('quiz',20)}Quiz<span class="sp"></span><span class="muted" style="font-size:13px;font-weight:500">${aQ?`${cQ} of ${aQ} correct`:`${nQ} questions`}</span></h2><div class="qz">${pk.quiz.map((q,qi)=>{
+      const a=ps.ans[qi],done=a!==undefined;
+      return `<div class="qq"><div class="st"><span class="n">${qi+1}</span><span>${esc(q.q)}</span></div><div class="opts">${q.o.map((o,oi)=>`<button class="opt${done?(oi===q.a?' ok':oi===a?' bad':''):''}" data-act="qpick" data-a="${qi}" data-b="${oi}" ${done?'disabled':''}><span class="k">${'ABCD'[oi]}</span><span>${esc(o)}</span></button>`).join('')}</div>${done?`<div class="why"><b>${a===q.a?'Correct.':'Not quite.'}</b> ${esc(q.why)}</div>${ps.gap[qi]&&nb.files[ps.gap[qi]]?`<div class="gapnote">${ic('alert',16)}<span class="sp">Saved as a gap note in this notebook. Your AI will use it next time.</span><a data-act="file" data-a="${ps.gap[qi]}">Open gap note</a></div>`:''}`:''}</div>`;}).join('')}</div></section>`;
+  }
+  if(parts.sim&&pk.sim){
+    ps.v=ps.v||{};if(!ps.v[pk.sim])ps.v[pk.sim]=simInit(pk.sim);
+    const title={delay:'Delay calculator',window:'Sliding-window simulator',dns:'DNS lookup walkthrough'}[pk.sim];
+    h+=`<section class="psec" id="sec-sim"><h2>${ic('play',20)}${title}<span class="sp"></span><span class="muted" style="font-size:13px;font-weight:500">Interactive</span></h2><div class="sim">${simCtl(pk.sim,ps.v[pk.sim],chId)}<div id="simout" data-kind="${pk.sim}" data-ch="${chId}">${simOut(pk.sim,ps.v[pk.sim],chId)}</div></div></section>`;
+  }
+  const nc=(pk.cons||[]).length;
+  h+=`<div class="pkfoot">${ic('link',18)}<span>This pack is a file in ${esc(chName(nb,chId))}. It is linked to ${nc} concept${nc===1?'':'s'} in your graph, and every missed quiz question becomes a gap note that the AI reads on its next answer.</span></div></div>`;
+  return h;
+}
+function graphVisible(nb){
+  const g=S.cfg.gShow,ids=[];
+  if(g.concept)Object.keys(nb.con).forEach(c=>ids.push(c));
+  Object.values(nb.files).forEach(f=>{if(g[GROUP(f)])ids.push(f.id);});
+  return ids;
+}
+function graphView(nb){
+  const hl=nb.st.hl,g=S.cfg.gShow;
+  const leg=[['var(--acc)','Concept'],['var(--official)','Official'],['var(--older)','Older'],['var(--personal)','Mine'],['#d9a400','Study pack'],['var(--gapc)','Gap note']];
+  const chk=(k,l)=>`<label><input type="checkbox" data-gshow="${k}" ${g[k]?'checked':''}>${l}</label>`;
+  return `<div class="gw" data-gw="1">${graphSvgFor(nb)}</div>
+  ${hl?`<div class="banner hl gbanner">${ic('eye',16)}<span class="sp">Highlighting what the AI read for “${esc(hl.q)}”. Solid glow: matched. Dashed ring: added by the graph.</span><button class="btn sm" data-act="clearHl">Clear</button></div>`:''}
+  ${S.ui.gp?'':`<button class="btn sm gtog" data-act="gpanel">${ic('sliders',15)}Filters</button>`}
+  ${S.ui.gp?`<div class="gpanel"><button class="ib" data-act="gpanel" aria-label="Hide filters" style="position:absolute;right:6px;top:6px;width:26px;height:26px">${ic('x',14)}</button><h4>Show in graph</h4>${chk('concept','Concepts')}${chk('mat','Slides and papers')}${chk('note','My notes')}${chk('pack','Study packs')}${chk('gap','Gap notes')}<h4 style="margin-top:10px">Display</h4><label><input type="checkbox" data-labels="1" ${S.cfg.labels?'checked':''}>Labels on files</label><button class="btn sm" style="margin-top:8px;width:100%;justify-content:center" data-act="relayout">Re-arrange</button></div>`:''}
+  <div class="gleg">${leg.map(l=>`<span><i style="background:${l[0]}"></i>${l[1]}</span>`).join('')}</div>`;
+}
+function paneHtml(nb){
+  const t=nb.st.tabs[nb.st.cur];
+  if(!t)return `<div class="welcome"><div><div style="font-size:40px">${nb.meta.icon}</div><h2 style="margin:8px 0 4px;color:var(--ink)">${esc(nb.meta.name)}</h2><p>Open a file from the explorer, or press Ctrl K to jump anywhere.</p></div></div>`;
+  if(t.t==='graph')return graphView(nb);
+  if(t.t==='concept')return conceptView(nb,t.id);
+  if(t.t==='chapter')return chapView(nb,t.id);
+  const f=F(nb,t.id);return f.kind==='pack'?packView(nb,f):fileView(nb,f);
+}
+
+/* ----- right panel ----- */
+function usedHtml(nb,i,m){
+  const u=m.used,nm=u.filter(x=>x.k==='m').length,ng=u.filter(x=>x.k==='g').length;
+  return `<div class="used"><button data-act="askOpen" data-a="${i}" aria-expanded="${!!m.open}">${ic('files',15)}<span><b>Read ${u.length} items</b> from your notebook</span><span class="nums"><span class="chip" style="background:var(--hl);color:#3b3000">${nm} matched</span><span class="chip acc">${ng} via graph</span></span></button>
+    ${m.open?`<ul>${u.map(x=>`<li class="${x.k}" data-act="file" data-a="${x.id}"><span style="color:var(--ink3);display:grid">${ic(fileIcon(nb.files[x.id]),14)}</span><span class="t">${esc(nb.files[x.id].title)}</span><span class="why2">${esc(x.why)}</span></li>`).join('')}</ul>`:''}
+    <div class="foot"><button class="btn sm" data-act="showGraph" data-a="${i}">${ic('graph',14)}Show in graph</button><span class="muted" style="font-size:12px">Matched by the question; the rest came from graph links.</span></div></div>`;
+}
+function suggestions(nb){
+  if(nb.id==='net')return ['What is the largest Go-Back-N window with k-bit sequence numbers?','Why is my link utilization only 0.5?','How does the bandwidth-delay product relate to window size?','Make a study pack for Chapter 3'];
+  const cs=Object.values(nb.con).slice(0,2).map(c=>c.label);
+  return [`Explain ${cs[0]||'this chapter'}`,cs[1]?`What do I need to know before ${cs[1]}?`:'What should I review first?','Make a study pack for a chapter'];
+}
+function renderAI(nb){
+  const logs=nb.st.logs,s=stats(nb);
+  let body='';
+  if(!logs.length){
+    body=`<div class="msg b"><div class="tx"><p><b>Ask anything about ${esc(nb.meta.name)}.</b></p><p class="muted">I don’t search one file at a time. Every answer reads your slides, papers, notes and gap notes together, and follows the graph to what you need first.</p></div><div class="sugg">${suggestions(nb).map(q=>`<button data-act="askChip" data-a="${esc(q)}">${ic('spark',14)}<span>${esc(q)}</span></button>`).join('')}</div></div>`;
+  }else body=logs.map((m,i)=>m.u?`<div class="msg u"><div>${esc(m.u)}</div></div>`:`<div class="msg b"><div class="tx">${m.html}</div>${m.used&&m.used.length?usedHtml(nb,i,m):''}</div>`).join('');
+  return `<div class="ai-scope">${ic('graph',16)}<span>Reading the whole notebook: <b>${s.mat+s.notes}</b> files and <b>${s.con}</b> linked concepts, on every answer.</span></div>
+  <div class="ai-log" data-keep="ailog" id="ailog">${body}</div>
+  <div class="composer"><textarea id="askin" rows="1" placeholder="Ask your notebook" aria-label="Ask your notebook">${esc(S.askDraft)}</textarea><button class="btn pri" data-act="askSend" aria-label="Send">${ic('send',18)}</button></div>`;
+}
+function localGraph(nb){
+  const t=nb.st.tabs[nb.st.cur];if(!t||(t.t!=='file'&&t.t!=='concept'))return '<p class="muted">Open a file or a concept to see its neighbourhood.</p>';
+  const id=t.id,nbrs=neighbors(nb,id).slice(0,12),w=320,h=210,pos={};
+  pos[id]={x:w/2,y:h/2};
+  nbrs.forEach((n,i)=>{const a=i/nbrs.length*Math.PI*2-Math.PI/2;pos[n]={x:w/2+Math.cos(a)*(w*.36),y:h/2+Math.sin(a)*(h*.36)};});
+  return `<div class="lg">${drawGraph(nb,{nodes:[id,...nbrs],pos,w,h,labels:false,sel:id,mini:true})}</div>`;
+}
+function renderLinks(nb){
+  const t=nb.st.tabs[nb.st.cur];let h='<div class="rp">'+`<h4>Neighbourhood</h4>${localGraph(nb)}`;
+  if(t&&(t.t==='file'||t.t==='concept')){
+    const ns=neighbors(nb,t.id);const cs=ns.filter(x=>nb.con[x]),fs=ns.filter(x=>nb.files[x]);
+    if(cs.length)h+=`<h4>Concepts</h4><div class="chips" style="margin-bottom:16px">${cs.map(c=>`<button class="chip acc btnlike" data-act="concept" data-a="${c}">${esc(nb.con[c].label)}</button>`).join('')}</div>`;
+    if(fs.length)h+=`<h4>Files</h4>${fs.map(id=>`<div class="lnk" data-act="file" data-a="${id}" role="button" tabindex="0">${ic(fileIcon(nb.files[id]),15)}<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(nb.files[id].title)}</span></div>`).join('')}`;
+  }
+  return h+'</div>';
+}
+function rightPanel(nb){
+  const rt=S.ui.rtab;
+  return `<div><div class="rt" role="tablist"><button class="${rt==='ask'?'on':''}" data-act="rtab" data-a="ask" role="tab">Ask</button><button class="${rt==='links'?'on':''}" data-act="rtab" data-a="links" role="tab">Links</button><span class="sp"></span><button class="ib" data-act="toggleRight" aria-label="Close panel" style="height:30px">${ic('x',16)}</button></div>${rt==='ask'?renderAI(nb):renderLinks(nb)}</div>`;
+}
+function statusbar(nb){
+  const s=stats(nb);
+  return `<footer class="status"><span><b>${s.mat+s.notes+s.packs}</b> files</span><span><b>${s.con}</b> concepts</span><span><b>${s.links}</b> links</span><span class="sp"></span><span>${nb.meta.lms?`<span class="dot${nb.st.sync?' sp':''}"></span> Synced ${nb.st.last}, next check in ${nb.st.last==='just now'?'60':'56'} min`:'Manual notebook'}</span><span>Quick switcher: Ctrl K</span></footer>`;
+}
+function wsHtml(){
+  const nb=NB(),ui=S.ui;
+  const g=nb.st.tabs[nb.st.cur]&&nb.st.tabs[nb.st.cur].t==='graph';
+  return `<div class="ws" style="--lw:${ui.left?'268px':'0px'};--rw:${ui.right?'356px':'0px'}">
+    ${ribbon(nb)}<aside class="left${ui.left?' on':''}" aria-label="Files">${explorer(nb)}</aside>
+    <main class="center">${tabsHtml(nb)}<div class="pane${g?' graph':''}" id="pane" data-keep="pane">${paneHtml(nb)}</div></main>
+    <aside class="right${ui.right?' on':''}" aria-label="Side panel">${rightPanel(nb)}</aside>
+    ${S.cfg.statusbar?statusbar(nb):'<span></span>'}</div>`;
+}
+
+'use strict';
+/* ================= overlays ================= */
+const LMSCOURSES=[
+  {name:'Operating Systems',icon:'⚙️',chs:[{t:'Processes',files:[{t:'Lecture 1: Processes',p:['A [[proc|process]] is a program in execution with its own address space.','The OS switches between processes with a [[ctx|context switch]], which saves and restores CPU state.']}]},{t:'Scheduling',files:[{t:'Lecture 2: Scheduling',p:['A [[sched|scheduler]] decides which ready process runs next. Round robin gives each process a fixed time slice.']}]}]},
+  {name:'Human-Computer Interaction',icon:'🧠',chs:[{t:'Usability',files:[{t:'Lecture 1: Usability',p:['[[usab|Usability]] is how easily people reach their goals. Nielsen’s heuristics are a quick way to find problems.','A [[proto|prototype]] lets you test an idea before building it.']}]},{t:'Evaluation',wait:true}]}
+];
+function ctxFor(spec){
+  const [k,id]=spec.split(':'),nb=S.view==='nb'?NB():null,H=S.home;
+  if(k==='nb'){const m=META(id);return [{l:'Open',i:'play',a:'openNb',b:id},{l:'Rename',i:'edit',a:'renNb',b:id},{lbl:'Cover colour'},{sw:COLORS,a:'colNb',b:id},{lbl:'Icon'},{em:EMOJIS,a:'icoNb',b:id},{sep:1},...H.secs.filter(s=>s.id!==m.sec).map(s=>({l:'Move to '+s.name,i:'folder',a:'mvNb',b:id,c:s.id})),{sep:1},{l:'Delete notebook',i:'trash',a:'delNb',b:id,d:1}];}
+  if(k==='sec'){return [{l:'Rename section',i:'edit',a:'renSec',b:id},{l:'Add a notebook here',i:'plus',a:'newNbIn',b:id},...(H.secs.length>1?[{sep:1},{l:'Delete section',i:'trash',a:'delSec',b:id,d:1}]:[])];}
+  if(k==='file'){const f=nb.files[id];return [{l:'Open',i:'doc',a:'openF',b:id},{l:'Rename',i:'edit',a:'renF',b:id},{lbl:'Status'},...STATUS.map((s,i)=>({l:s,i:'check',a:'stF',b:id,c:['todo','rev','mas'][i]})),{sep:1},{l:'Copy link as [[…]]',i:'link',a:'copyF',b:id},...(f.origin==='synced'?[{sep:1},{lbl:'Synced files are managed by your LMS'}]:[{sep:1},{l:'Delete',i:'trash',a:'delF',b:id,d:1}])];}
+  if(k==='ch'){const ch=nb.chs.find(c=>c.id===id);return [{l:'Open overview',i:'folder',a:'openCh',b:id},{l:'New note here',i:'plus',a:'newN',b:id},...(ch.special||ch.wait?[]:[{l:'Generate study pack',i:'spark',a:'genCh',b:id}]),{l:'Add material by hand',i:'up',a:'matCh',b:id},...(ch.special?[]:[{sep:1},{l:'Rename',i:'edit',a:'renCh',b:id}])];}
+  return [];
+}
+function menuHtml(){
+  const m=S.menu;if(!m)return '';
+  const x=Math.max(8,Math.min(m.x,innerWidth-236)),y=Math.max(8,Math.min(m.y,innerHeight-Math.min(m.items.length*34+20,innerHeight-16)));
+  const it=m.items.map(it=>{
+    if(it.sep)return '<div class="sep"></div>';
+    if(it.lbl)return `<div class="lbl">${esc(it.lbl)}</div>`;
+    if(it.sw)return `<div class="sw">${it.sw.map(c=>`<button style="background:${c}" data-act="mi" data-a="${it.a}" data-b="${it.b}" data-c="${c}" aria-label="Colour ${c}"></button>`).join('')}</div>`;
+    if(it.em)return `<div class="sw">${it.em.map(e=>`<button class="em" data-act="mi" data-a="${it.a}" data-b="${it.b}" data-c="${e}" aria-label="Icon ${e}">${e}</button>`).join('')}</div>`;
+    return `<button class="${it.d?'dng':''}" role="menuitem" data-act="mi" data-a="${it.a}" data-b="${it.b||''}" data-c="${it.c||''}">${ic(it.i||'dot',16)}<span>${esc(it.l)}</span></button>`;
+  }).join('');
+  return `<div class="ctx" role="menu" style="left:${x}px;top:${y}px">${it}</div>`;
+}
+function partsChips(nb,chId,text){
+  const p=partsFrom(text),data=PACKS[nb.id]&&PACKS[nb.id][chId];
+  const hasSim=data?!!data.sim:false;
+  const c=(on,l,extra)=>`<span class="chip ${on?'acc':''}" style="${on?'':'opacity:.5'}">${on?ic('check',12):''}${l}${extra||''}</span>`;
+  return c(p.summary,'Summary')+c(p.cards,'Flashcards')+c(p.quiz,'Quiz')+(hasSim||!data?c(p.sim,'Interactive simulator'):`<span class="chip" style="opacity:.55">No simulator for this chapter</span>`);
+}
+function genModal(nb){
+  const g=nb.st.gen,ch=nb.chs.find(c=>c.id===g.ch);
+  const fs=filesIn(nb,g.ch).filter(f=>f.kind!=='pack'&&f.kind!=='gap');
+  const cnt=r=>fs.filter(f=>f.role===r).length;
+  if(g.running){
+    return `<div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="Generating"><h2>Building your study pack</h2><p class="sub">${esc(chName(nb,g.ch))}</p><ul class="gprog" style="padding:0">${g.steps.map((s,i)=>`<li class="${i<g.step?'d':i===g.step?'cur':''}"><span class="ck">${i<g.step?ic('check',12):''}</span><span>${esc(s)}</span></li>`).join('')}</ul></div></div>`;
+  }
+  return `<div class="scrim" data-act="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="Generate a study pack">
+    <h2>Generate a study pack</h2><p class="sub">${esc(chName(nb,g.ch))}. One prompt. The result is saved as a file in this chapter and linked into your graph.</p>
+    <div class="fld"><label for="genp">What do you want to study with?</label><textarea class="inp" id="genp" rows="3">${esc(g.prompt)}</textarea><div class="partsrow" id="genparts">${partsChips(nb,g.ch,g.prompt)}</div></div>
+    <div class="fld"><label>Read these sources</label><div class="srcs">${['official','older','personal'].map(r=>`<label><input type="checkbox" data-gsrc="${r}" ${g.src[r]?'checked':''}><span class="chip ${r}">${ROLE_L[r]}</span><span>${{official:'Slides and briefs from your LMS',older:'Seniors’ notes and past exams',personal:'Your own notes and gap notes'}[r]}</span><span class="c">${cnt(r)} file${cnt(r)===1?'':'s'}</span></label>`).join('')}</div><p class="muted" style="margin:8px 0 0;font-size:13px">When sources disagree, official ones win and the pack says so.</p></div>
+    <div class="foot"><span class="muted sp" style="font-size:13px">Also reads prerequisites from the graph</span><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="genGo" ${fs.length?'':'disabled'}>${ic('spark',16)}Generate</button></div></div></div>`;
+}
+function matModal(nb){
+  const f=S.modal.f,chs=nb.chs.filter(c=>!c.special);
+  return `<div class="scrim" data-act="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="Add material">
+    <h2>Add material by hand</h2><p class="sub">For things your LMS doesn’t have: photos of the board, a friend’s summary, a link. It joins the graph straight away.</p>
+    <div class="fld"><label for="mtitle">Title</label><input class="inp" id="mtitle" value="${esc(f.title)}" placeholder="Lecture 9 board photo, notes…"></div>
+    <div class="fld" style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><label style="font-weight:600;font-size:13px;display:block;margin-bottom:6px" for="mch">Chapter</label><select class="inp" id="mch" data-mf="ch">${chs.map(c=>`<option value="${c.id}" ${c.id===f.ch?'selected':''}>${esc(chName(nb,c.id))}</option>`).join('')}</select></div><div><label style="font-weight:600;font-size:13px;display:block;margin-bottom:6px" for="mrole">Counts as</label><select class="inp" id="mrole" data-mf="role"><option value="personal" ${f.role==='personal'?'selected':''}>Mine</option><option value="older" ${f.role==='older'?'selected':''}>Older material</option><option value="official" ${f.role==='official'?'selected':''}>Official</option></select></div></div>
+    <div class="fld"><label for="mbody">Paste text or a link</label><textarea class="inp" id="mbody" rows="5" placeholder="Paste text, a link, or type notes">${esc(f.body)}</textarea><div class="partsrow" id="mcons" style="font-size:13px">${consChips(nb,detectCons(nb,f.body))}</div></div>
+    <div class="foot"><span class="muted sp" style="font-size:13px">PDF and photo upload would sit here in the real app</span><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="matGo">Add to notebook</button></div></div></div>`;
+}
+function newNbModal(){
+  const f=S.modal.f;
+  return `<div class="scrim" data-act="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="New notebook">
+    <h2>New notebook</h2><p class="sub">One notebook per course. Pick where its materials come from.</p>
+    <div class="fld"><span class="seg" role="group"><button class="${f.src==='lms'?'on':''}" data-act="nnSrc" data-a="lms">${ic('sync',15)}Connect an LMS course</button><button class="${f.src==='empty'?'on':''}" data-act="nnSrc" data-a="empty">${ic('hand',15)}Start empty</button></span></div>
+    ${f.src==='lms'?`<div class="fld"><label>Courses found in your LMS</label><div class="srcs">${LMSCOURSES.map((c,i)=>`<label><input type="radio" name="lc" data-nnc="${i}" ${f.course===i?'checked':''}><span style="font-size:18px">${c.icon}</span><span>${c.name}</span><span class="c">${c.chs.length} chapters</span></label>`).join('')}</div><p class="muted" style="margin:8px 0 0;font-size:13px">Coursebase will import what is posted and check again every hour.</p></div>`
+    :`<div class="fld"><label for="nname">Name</label><input class="inp" id="nname" value="${esc(f.name)}" placeholder="Thesis reading, Study group…"><p class="muted" style="margin:8px 0 0;font-size:13px">You add everything by hand. Notes and materials still build the graph.</p></div>`}
+    <div class="foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="nnGo">Create notebook</button></div></div></div>`;
+}
+function modalHtml(){
+  if(!S.modal)return '';
+  if(S.modal.t==='gen')return genModal(NB());
+  if(S.modal.t==='mat')return matModal(NB());
+  if(S.modal.t==='newnb')return newNbModal();
+  return '';
+}
+function drawerHtml(){
+  if(!S.ui.appearance)return '';
+  const c=S.cfg,tg=(k,l,on,extra)=>`<label class="tog"><span>${l}</span><input type="checkbox" data-tog="${k}" ${on?'checked':''}><i></i></label>`;
+  const pre=(id,l,cols)=>`<button class="${c.preset===id?'on':''}" data-act="preset" data-a="${id}"><div class="mini" style="grid-template-columns:${cols}"><i></i><i></i>${cols.split(' ').length>2?'<i></i>':''}</div>${l}</button>`;
+  return `<aside class="drawer" aria-label="Appearance and layout"><div class="hd"><h2>Make it yours</h2><span class="sp"></span><button class="ib" data-act="appearance" aria-label="Close">${ic('x',18)}</button></div>
+  <p class="muted" style="margin:0">Themes, fonts, panels and the graph are all adjustable, per workspace.</p>
+  <h3>Layout</h3><div class="presets">${pre('obsidian','Files + AI','1fr 2fr 1fr')}${pre('focus','Focus','1fr')}${pre('study','Study','2fr 1fr')}</div>
+  ${tg('left','Show file explorer',S.ui.left)}${tg('right','Show side panel',S.ui.right)}${tg('statusbar','Show status bar',c.statusbar)}
+  <h3>Theme</h3><div class="seg"><button class="${c.theme==='light'?'on':''}" data-act="theme" data-a="light">Light</button><button class="${c.theme==='dark'?'on':''}" data-act="theme" data-a="dark">Dark</button></div>
+  <h3>Accent colour</h3><div class="sws">${['#2d3dbd','#0f7b6c','#8a3b8f','#c2415c','#b26a00','#1f6fb5'].map(x=>`<button class="${c.accent===x?'on':''}" style="background:${x}" data-act="accent" data-a="${x}" aria-label="Accent ${x}"></button>`).join('')}</div>
+  <h3>Notes</h3><div class="seg" style="margin-bottom:12px">${[['serif','Serif'],['sans','Sans'],['mono','Mono']].map(f=>`<button class="${c.font===f[0]?'on':''}" data-act="font" data-a="${f[0]}">${f[1]}</button>`).join('')}</div>
+  <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink2)">Text size <b style="color:var(--ink)">${c.fs}px</b><input type="range" min="14" max="22" value="${c.fs}" data-cfgr="fs" aria-label="Text size" style="accent-color:var(--acc)"></label>
+  ${tg('narrow','Narrow reading width',c.narrow)}
+  <h3>Graph</h3>${tg('labels','Show file names',c.labels)}
+  <h3>What the AI reads</h3>${tg('packsSrc','Also read my generated study packs',c.packsSrc)}<p class="muted" style="font-size:12.5px;margin:2px 0 0">Off by default so the AI learns from your materials, not from its own earlier output.</p></aside>`;
+}
+function palItems(){
+  const q=S.pal.q.trim().toLowerCase(),out=[];
+  const acts=[['Generate a study pack','spark','openGen'],['Check LMS now','sync','sync'],['Open graph view','graph','graphTab'],['Appearance and layout','sliders','appearance'],['Add material by hand','up','matOpen'],['Back to your notebooks','home','home']];
+  if(S.view==='nb'){
+    const nb=NB();
+    acts.forEach(a=>out.push({t:a[0],i:a[1],r:'Action',run:()=>act(a[2],{dataset:{}})}));
+    nb.chs.filter(c=>!c.special).forEach(c=>out.push({t:chName(nb,c.id),i:'folder',r:'Chapter',run:()=>openTab(nb,'chapter',c.id)}));
+    Object.values(nb.files).forEach(f=>out.push({t:f.title,i:fileIcon(f),r:chName(nb,f.ch),run:()=>openTab(nb,'file',f.id)}));
+    Object.values(nb.con).forEach(c=>out.push({t:c.label,i:'dot',r:'Concept',run:()=>openTab(nb,'concept',c.id)}));
+  }else{
+    NBMETA.forEach(m=>out.push({t:m.name,i:'book',r:'Notebook',run:()=>openNb(m.id)}));
+    out.push({t:'New notebook',i:'plus',r:'Action',run:()=>{S.modal={t:'newnb',f:{src:'lms',course:0,name:'',sec:null}};}});
+  }
+  return out.filter(x=>!q||x.t.toLowerCase().includes(q)).slice(0,12);
+}
+function palHtml(){
+  if(!S.pal)return '';
+  const items=palItems();S.pal.n=items.length;S.pal.items=items;
+  return `<div class="scrim" data-act="scrim" style="align-items:start"><div class="pal" role="dialog" aria-label="Quick switcher"><input id="palq" placeholder="Jump to a file, concept or action" value="${esc(S.pal.q)}" aria-label="Quick switcher" autocomplete="off"><ul>${items.map((x,i)=>`<li class="${i===S.pal.sel?'on':''}" data-act="palRun" data-a="${i}">${ic(x.i,16)}<span>${esc(x.t)}</span><span class="r">${esc(x.r)}</span></li>`).join('')||'<li class="muted">No match</li>'}</ul></div></div>`;
+}
+function overlaysHtml(){
+  return modalHtml()+drawerHtml()+menuHtml()+palHtml()+(S.toast?`<div class="toast" role="status">${S.toast.m}${S.toast.a?` <a data-act="${S.toast.a}" data-a="${S.toast.aa||''}">${S.toast.l}</a>`:''}</div>`:'');
+}
+
+/* ================= actions ================= */
+let toastT=null;
+function toast(m,a,l,aa){S.toast={m:esc(m),a,l,aa};clearTimeout(toastT);toastT=setTimeout(()=>{S.toast=null;render();},4200);}
+function applyCfg(){
+  const r=document.documentElement,c=S.cfg;r.dataset.theme=c.theme;
+  const mixc=(h,t)=>{const n=parseInt(h.slice(1),16),p=v=>Math.round(v+(255-v)*t);return '#'+[(n>>16)&255,(n>>8)&255,n&255].map(p).map(v=>v.toString(16).padStart(2,'0')).join('');};
+  r.style.setProperty('--acc',c.theme==='dark'?mixc(c.accent,.5):c.accent);
+  r.style.setProperty('--fs',c.fs+'px');
+  r.style.setProperty('--note-font',{serif:'var(--serif)',sans:'var(--ui)',mono:'var(--mono)'}[c.font]);
+  r.style.setProperty('--measure',c.narrow?'58ch':'74ch');
+  try{localStorage.setItem('cb4cfg',JSON.stringify(c));}catch(e){}
+}
+function openTab(nb,t,id){const st=nb.st;let i=st.tabs.findIndex(x=>x.t===t&&x.id===id);if(i<0){st.tabs.push({t,id});i=st.tabs.length-1;}st.cur=i;S.noKeep=true;
+  if(t==='file'&&nb.files[id]&&nb.files[id].new){nb.files[id].new=false;}
+  if(S.view==='nb'&&innerWidth<=900){S.ui.left=false;}}
+function openNb(id){const m=META(id);m.opened=Math.min(...NBMETA.map(x=>x.opened))-1;S.nbId=id;S.view='nb';S.menu=null;S.noKeep=true;
+  if(innerWidth<=900){S.ui.left=false;S.ui.right=false;}}
+function serBody(b){return b.map(x=>x[0]==='h'?'# '+x[1]:x[0]==='li'?'- '+x[1]:x[1]).join('\n\n');}
+function parseBody(t){return t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>l.startsWith('# ')?['h',l.slice(2)]:l.startsWith('- ')?['li',l.slice(2)]:['p',l]);}
+function startRename(k,id,at){S.rename={k,id,at};S.renNew=true;S.menu=null;}
+function commitRename(save){
+  const r=S.rename;if(!r)return;S.rename=null;
+  const el=$('#ren'),v=el?el.value.trim():'';if(!save||!v)return;
+  if(r.k==='nb')META(r.id).name=v;
+  else if(r.k==='sec')S.home.secs.find(s=>s.id===r.id).name=v;
+  else if(r.k==='file'){const nb=NB();nb.files[r.id].title=v;if(S.pendingEditFocus){S.focusEd=true;S.pendingEditFocus=false;}}
+  else if(r.k==='ch'){NB().chs.find(c=>c.id===r.id).t=v;}
+}
+function newNote(chId){
+  const nb=NB(),st=nb.st;let ch=chId;
+  if(!ch){const cur=st.tabs[st.cur];ch=cur&&cur.t==='chapter'?cur.id:(cur&&cur.t==='file'&&nb.files[cur.id].ch)||nb.chs.find(c=>!c.special).id;}
+  if(nb.chs.find(c=>c.id===ch).special==='gap')ch=nb.chs.find(c=>!c.special).id;
+  const id='u'+(++st.seq);
+  nb.files[id]=P(id,ch,'note','Untitled','personal','manual',[['p','']],{edit:true,when:'just now'});
+  nb.chs.find(c=>c.id===ch).open=true;
+  openTab(nb,'file',id);st.edit={id,text:''};
+  startRename('file',id,S.ui.left&&innerWidth>900?undefined:'h1');S.pendingEditFocus=true;
+}
+function removeFile(nb,id){
+  delete nb.files[id];nb.edges=nb.edges.filter(e=>e[0]!==id&&e[1]!==id);delete nb.pos[id];
+  nb.st.tabs=nb.st.tabs.filter(t=>!(t.t==='file'&&t.id===id));nb.st.cur=Math.max(0,Math.min(nb.st.cur,nb.st.tabs.length-1));
+}
+function makeGap(nb,chId,qi,pick){
+  const pk=nb.packs[chId],q=pk.quiz[qi],ps=nb.st.ps[chId];
+  const id='g'+(++nb.st.seq),lab=nb.con[q.c].label;
+  nb.files[id]=P(id,'gaps','gap',`Gap: ${lab}`,'personal','gap',[
+    ['p',`On the ${chName(nb,chId)} quiz you answered “${q.o[pick]}” to: ${q.q}`],
+    ['p',`The answer is “${q.o[q.a]}”. ${q.why} Concept: [[${q.c}|${lab}]].`]],{when:'just now',status:'todo'});
+  nb.chs.find(c=>c.id==='gaps').open=true;
+  linkFile(nb,id);layout(nb,70);ps.gap[qi]=id;
+  return id;
+}
+function detectConcept(nb,q){
+  const order=Object.keys(nb.keys).concat(Object.keys(nb.con));const seen=new Set();
+  for(const c of order){if(seen.has(c)||!nb.con[c])continue;seen.add(c);if(keyFor(nb,c).test(q))return c;}
+  return null;
+}
+function tokens(nb,text){
+  const order=[];
+  const html=esc(text).replace(/\{(\w+)#(\d+)\}/g,(m,id,b)=>{if(!nb.files[id])return '';let n=order.findIndex(o=>o.id===id&&o.b===b);if(n<0){order.push({id,b});n=order.length-1;}return `<button class="cite" data-act="cite" data-a="${id}" data-b="${b}" title="${esc(nb.files[id].title)}" aria-label="Open source ${n+1}">${n+1}</button>`;}).replace(/\s+([.,])/g,'$1');
+  return {html,order};
+}
+function answerFor(nb,q){
+  const cid=detectConcept(nb,q);
+  if(!cid){const l=Object.values(nb.con).slice(0,2).map(c=>'“'+c.label+'”');return {html:`<p>I couldn’t match that to anything in ${esc(nb.meta.name)} yet. Try a concept such as ${l.join(' or ')}, or add the material by hand and I will read it on the next question.</p>`,used:[]};}
+  const direct=rankFiles(nb,filesFor(nb,cid,S.cfg)),pre=prereqDeep(nb,cid,2);
+  const via=[];pre.forEach(p=>rankFiles(nb,filesFor(nb,p,S.cfg)).slice(0,2).forEach(id=>{if(!direct.includes(id)&&!via.find(v=>v.id===id))via.push({id,k:'g',why:'needed first: '+nb.con[p].label});}));
+  const used=direct.map(id=>({id,k:'m',why:nb.files[id].kind==='gap'?'your gap note':ROLE_L[nb.files[id].role]})).concat(via);
+  let text=nb.ans[cid];
+  if(!text){
+    const f=direct.map(id=>nb.files[id]).find(f=>f.role==='official'&&f.kind!=='gap')||nb.files[direct[0]];
+    if(f){const bi=f.body.findIndex(b=>new RegExp('\\[\\['+cid+'\\|').test(b[1]));text=`${plain(f.body[bi>=0?bi:0][1])} {${f.id}#${bi>=0?bi:0}}`;if(pre.length)text+=` This builds on ${pre.slice(0,2).map(p=>nb.con[p].label).join(' and ')}.`;}
+    else text=`${nb.con[cid].label} is in your graph but no file explains it yet.`;
+  }
+  const gaps=direct.filter(id=>nb.files[id].kind==='gap');
+  if(gaps.length)text=`You missed a question on this in a quiz, so I started from your gap note {${gaps[0]}#1}. `+text;
+  const t=tokens(nb,text);
+  const html=`<p>${t.html}</p>${t.order.length?`<p class="muted" style="font-size:12.5px">${t.order.map((o,i)=>`${i+1} ${esc(nb.files[o.id].title)}`).join(', ')}</p>`:''}`;
+  return {html,used,hl:{m:[cid,...direct],g:[...pre,...via.map(v=>v.id)],q}};
+}
+function askSend(q){
+  const nb=NB();q=(q||S.askDraft).trim();if(!q)return;
+  S.askDraft='';nb.st.logs.push({u:q});S.ui.right=true;S.ui.rtab='ask';S.scrollBottom=true;
+  if(/(make|generate|create|build).*(study pack|flashcard|quiz)/i.test(q)){
+    nb.st.logs.push({b:1,html:'<p>That one runs as a generator, not a chat answer, so it ends up as a file instead of a message. I opened the prompt for you.</p>',used:[]});
+    const cur=nb.st.tabs[nb.st.cur];openGen(cur&&cur.t==='chapter'?cur.id:null);return;
+  }
+  const m={b:1,html:'<span class="muted"><span class="dot sp"></span> Reading the notebook and following graph links…</span>',used:[],pending:true};
+  nb.st.logs.push(m);
+  setTimeout(()=>{const r=answerFor(nb,q);Object.assign(m,r,{pending:false,open:(r.used||[]).length>0&&nb.st.logs.filter(x=>x.b&&!x.pending&&x.used&&x.used.length).length===0});S.scrollBottom=true;render();},750);
+}
+function openGen(chId){
+  const nb=NB(),st=nb.st;let ch=chId;
+  if(!ch){const cur=st.tabs[st.cur];if(cur&&cur.t==='chapter')ch=cur.id;else if(cur&&cur.t==='file'&&nb.files[cur.id].ch&&!nb.chs.find(c=>c.id===nb.files[cur.id].ch).special)ch=nb.files[cur.id].ch;}
+  const c=nb.chs.find(x=>x.id===ch);
+  if(!c||c.special||c.wait){const r=nb.chs.find(x=>!x.special&&!x.wait&&!nb.packs[x.id])||nb.chs.find(x=>!x.special&&!x.wait);ch=r&&r.id;}
+  if(!ch){toast('Add some material first, then generate.');return;}
+  const hasSim=PACKS[nb.id]&&PACKS[nb.id][ch]&&PACKS[nb.id][ch].sim;
+  const nm=chName(nb,ch);
+  st.gen={ch,running:false,src:{official:true,older:true,personal:true},prompt:`Make a study pack for ${nm.replace(/^Ch (\d+) .*/,'Chapter $1')}: a short summary, flashcards, a quiz${hasSim?' and an interactive simulator':''}.`};
+  S.modal={t:'gen'};S.menu=null;
+}
+function genGo(){
+  const nb=NB(),g=nb.st.gen;if(g.running)return;
+  const fs=filesIn(nb,g.ch).filter(f=>f.kind!=='pack'&&f.kind!=='gap'&&g.src[f.role]);
+  const data=PACKS[nb.id]&&PACKS[nb.id][g.ch];const parts=partsFrom(g.prompt);
+  g.steps=[`Reading ${fs.length} file${fs.length===1?'':'s'} in ${chName(nb,g.ch)}`,'Pulling prerequisites from the graph',...(parts.summary||parts.cards?['Writing the summary and flashcards']:[]),...(parts.quiz?['Writing quiz questions and checking each answer against the slides']:[]),...(parts.sim&&data&&data.sim?['Building the simulator']:[]),'Saving it as a file and linking it into the graph'];
+  g.running=true;g.step=0;
+  const tick=()=>{if(!S.modal||S.modal.t!=='gen')return;g.step++;if(g.step>=g.steps.length){finishGen(nb,g,fs,parts);return;}render();setTimeout(tick,620);};
+  setTimeout(tick,620);
+}
+function finishGen(nb,g,fs,parts){
+  const chId=g.ch,base=PACKS[nb.id]&&PACKS[nb.id][chId];
+  const data=Object.assign({},base||autoPack(nb,chId),{parts});
+  nb.packs[chId]=data;
+  const old=filesIn(nb,chId).find(f=>f.kind==='pack');
+  const fid=old?old.id:'k_'+chId;
+  nb.files[fid]=P(fid,chId,'pack',`Ch ${chNum(nb,chId)} study pack`,'personal','generated',[],{cons:data.cons,srcs:fs.map(f=>f.id),pk:chId,when:'just now'});
+  nb.edges=nb.edges.filter(e=>!(e[2]==='src'&&e[0]===fid));fs.forEach(f=>nb.edges.push([fid,f.id,'src']));
+  linkFile(nb,fid);layout(nb,80);
+  nb.st.ps[chId]={read:false,known:[],ans:{},gap:{},sim:false,flip:{},v:{}};
+  nb.chs.find(c=>c.id===chId).open=true;
+  S.modal=null;nb.st.gen=null;openTab(nb,'file',fid);
+  toast(`Saved to ${chName(nb,chId)} and linked to ${data.cons.length} concept${data.cons.length===1?'':'s'} in your graph.`);
+  render();
+}
+function doSync(){
+  const nb=NB();if(nb.st.sync||!nb.meta.lms)return;
+  nb.st.sync={step:0};
+  setTimeout(()=>{if(nb.st.sync){nb.st.sync.step=1;render();}},900);
+  setTimeout(()=>{
+    nb.st.sync=null;
+    if(nb.id==='net'&&nb.st.syncN===0){
+      const s9=P('s9','c4','slide','Lecture 9: IP addressing','official','synced',[['h','IP addressing'],['p','An [[ip|IPv4 address]] has 32 bits. The prefix length says how many bits identify the network.']],{new:true,when:'just now'});
+      nb.files.s9=s9;scanCons(nb,s9);linkFile(nb,'s9');nb.chs.find(c=>c.id==='c4').wait=false;nb.chs.find(c=>c.id==='c4').open=true;
+      const b=nb.files.b1;b.ver=2;b.upd=true;b.when='just now';
+      b.body=[['h','Assignment 2, sliding window report'],['li','Implement Go-Back-N in Python.'],['li','Report link utilization for N = 1 to 16.'],['li','Use at least two RTT values.'],['li','New in v2: compare Go-Back-N with Selective Repeat and include a plot of utilization against N.'],['p','Due 14 Nov, 23:59.']];
+      linkFile(nb,'b1');layout(nb,90);nb.st.syncN=1;nb.st.last='just now';nb.meta.last='just now';
+      toast('2 updates: Lecture 9 added to Chapter 4, Assignment 2 brief is now v2.','file','Review the brief','b1');
+    }else{nb.st.last='just now';nb.meta.last='just now';toast('Nothing new. Checked just now.');}
+    render();
+  },1900);
+}
+function runCheck(nb){nb.st.check={ver:nb.files.b1.ver};}
+function addMaterial(){
+  const nb=NB(),f=S.modal.f;const title=f.title.trim()||'Untitled material';
+  const id='m'+(++nb.st.seq),body=f.body.trim()?parseBody(f.body):[['p','(empty)']];
+  const isLink=/^https?:\/\//.test(f.body.trim());
+  nb.files[id]=P(id,f.ch,f.role==='personal'?'note':'paper',title,f.role,'manual',body,{edit:f.role==='personal',when:'just now',new:true});
+  scanCons(nb,nb.files[id]);const cs=linkFile(nb,id);layout(nb,90);
+  nb.chs.find(c=>c.id===f.ch).open=true;S.modal=null;openTab(nb,'file',id);
+  toast(`Added to ${chName(nb,f.ch)}. Linked to ${cs.length} concept${cs.length===1?'':'s'}${isLink?' (link saved; the real app would fetch the page)':''}.`);
+}
+function createNb(){
+  const f=S.modal.f,course=f.src==='lms'?LMSCOURSES[f.course]:null;
+  const id='nb'+(NBMETA.length+1);
+  const meta={id,name:(f.name||'').trim()||(course?course.name:'Untitled notebook'),icon:course?course.icon:'📓',color:COLORS[NBMETA.length%COLORS.length],sec:f.sec||S.home.secs[0].id,opened:-9,seed:40+NBMETA.length*13,lms:!!course,last:'just now',due:null,dueN:99,base:0,syncing:!!course};
+  meta.def=()=>genDef(id,course?course.chs:[{t:'Chapter 1',files:[]}],[]);
+  NBMETA.push(meta);S.nbs[id]=buildNb(meta);S.home.order.unshift(id);S.modal=null;
+  if(course)setTimeout(()=>{meta.syncing=false;render();toast(`Imported ${course.chs.reduce((a,c)=>a+(c.files||[]).length,0)} materials from your LMS.`);},2200);
+  else toast('Notebook created. Add material by hand, or write the first note.');
+}
+function homeDrop(kind,id){
+  const d=S.drag;if(!d)return;const m=META(d),H=S.home;
+  if(kind==='sec'){m.sec=id;H.order=H.order.filter(x=>x!==d);let idx=-1;H.order.forEach((x,i)=>{if(META(x).sec===id)idx=i;});H.order.splice(idx+1,0,d);}
+  else{if(id===d)return;m.sec=META(id).sec;H.order=H.order.filter(x=>x!==d);H.order.splice(H.order.indexOf(id),0,d);}
+  if(H.sort!=='manual'){H.sort='manual';toast('Sorting switched to “My order” so your arrangement sticks.');}
+}
+function menuAction(a,b,c){
+  const H=S.home;S.menu=null;
+  switch(a){
+    case 'openNb':openNb(b);break;
+    case 'renNb':startRename('nb',b);break;
+    case 'colNb':META(b).color=c;break;
+    case 'icoNb':META(b).icon=c;break;
+    case 'mvNb':META(b).sec=c;H.order=H.order.filter(x=>x!==b).concat(b);break;
+    case 'delNb':{const m=META(b),i=NBMETA.indexOf(m),nb=S.nbs[b],o=H.order.indexOf(b);NBMETA.splice(i,1);H.order=H.order.filter(x=>x!==b);delete S.nbs[b];
+      S.undo=()=>{NBMETA.splice(i,0,m);S.nbs[b]=nb;H.order.splice(o,0,b);};toast(`“${m.name}” was deleted.`,'undo','Undo');break;}
+    case 'renSec':startRename('sec',b);break;
+    case 'newNbIn':S.modal={t:'newnb',f:{src:'lms',course:0,name:'',sec:b}};break;
+    case 'delSec':{const sec=H.secs.find(s=>s.id===b),first=H.secs.find(s=>s.id!==b);NBMETA.forEach(m=>{if(m.sec===b)m.sec=first.id;});H.secs=H.secs.filter(s=>s.id!==b);toast(`Section “${sec.name}” removed. Its notebooks moved to “${first.name}”.`);break;}
+    case 'openF':openTab(NB(),'file',b);break;
+    case 'renF':startRename('file',b);break;
+    case 'stF':NB().files[b].status=c;break;
+    case 'copyF':{const f=NB().files[b];try{navigator.clipboard&&navigator.clipboard.writeText('[['+f.title+']]');}catch(e){}toast('Copied [['+f.title+']]. Paste it into a note to link here.');break;}
+    case 'delF':{const nb=NB(),f=nb.files[b],e=nb.edges.filter(x=>x[0]===b||x[1]===b),p=nb.pos[b],tabs=nb.st.tabs.slice();removeFile(nb,b);
+      S.undo=()=>{nb.files[b]=f;nb.edges.push(...e);nb.pos[b]=p;};toast(`“${f.title}” was deleted.`,'undo','Undo');break;}
+    case 'openCh':openTab(NB(),'chapter',b);break;
+    case 'newN':newNote(b);break;
+    case 'genCh':openGen(b);break;
+    case 'matCh':openMat(b);break;
+    case 'renCh':startRename('ch',b);break;
+  }
+}
+function openMat(ch){
+  const nb=NB(),cur=nb.st.tabs[nb.st.cur];let c=ch;
+  if(!c)c=cur&&cur.t==='chapter'?cur.id:(cur&&cur.t==='file'&&nb.files[cur.id].ch)||'';
+  if(!c||nb.chs.find(x=>x.id===c).special)c=nb.chs.find(x=>!x.special).id;
+  S.modal={t:'mat',f:{title:'',ch:c,role:'personal',body:''}};
+}
+function applyLayout(id){
+  S.cfg.preset=id;
+  if(id==='obsidian'){S.ui.left=true;S.ui.right=true;S.ui.rtab='ask';S.cfg.narrow=false;}
+  if(id==='focus'){S.ui.left=false;S.ui.right=false;S.cfg.narrow=true;}
+  if(id==='study'){S.ui.left=false;S.ui.right=true;S.ui.rtab='ask';S.cfg.narrow=true;}
+}
+function act(a,el,e){
+  const d=el.dataset||{},A=d.a,B=d.b;
+  const nb=S.view==='nb'?NB():null;
+  switch(a){
+    case 'openNb':openNb(A);break;
+    case 'home':S.view='home';S.noKeep=true;break;
+    case 'layout':S.home.layout=A;break;
+    case 'secTog':S.home.collapsed[A]=!S.home.collapsed[A];break;
+    case 'secNew':{const id='sec'+Date.now()%100000;S.home.secs.push({id,name:'New section'});startRename('sec',id);break;}
+    case 'syncAll':S.homeSync=true;setTimeout(()=>{S.homeSync=false;Object.values(S.nbs).forEach(n=>{n.st.last='just now';});NBMETA.forEach(m=>{if(m.lms&&m.last!=='Archived')m.last='just now';});toast('Checked every LMS course. No further changes.');render();},1500);break;
+    case 'newNb':S.modal={t:'newnb',f:{src:'lms',course:0,name:'',sec:A||null}};break;
+    case 'nnSrc':S.modal.f.src=A;break;
+    case 'nnGo':createNb();break;
+    case 'menuNb':{const r=el.getBoundingClientRect();S.menu={items:ctxFor('nb:'+A),x:r.left,y:r.bottom+4};break;}
+    case 'menuSec':{const r=el.getBoundingClientRect();S.menu={items:ctxFor('sec:'+A),x:r.left,y:r.bottom+4};break;}
+    case 'menuCh':{const r=el.getBoundingClientRect();S.menu={items:ctxFor('ch:'+A),x:r.left,y:r.bottom+4};break;}
+    case 'mi':menuAction(A,B,d.c);break;
+    case 'undo':if(S.undo){S.undo();S.undo=null;S.toast=null;}break;
+    case 'scrim':if(e&&e.target===el){S.modal&&S.modal.t==='gen'&&nb.st.gen&&nb.st.gen.running?0:(S.modal=null,S.pal=null);}else return 'no';break;
+    case 'closeModal':S.modal=null;break;
+    /* workspace */
+    case 'tab':nb.st.cur=+A;S.noKeep=true;break;
+    case 'closeTab':{const st=nb.st,i=+A;st.tabs.splice(i,1);if(i<st.cur)st.cur--;st.cur=Math.max(0,Math.min(st.cur,st.tabs.length-1));S.noKeep=true;break;}
+    case 'file':openTab(nb,'file',A);break;
+    case 'concept':openTab(nb,'concept',A);break;
+    case 'chapter':{openTab(nb,'chapter',A);nb.chs.find(c=>c.id===A).open=true;break;}
+    case 'chTog':{const c=nb.chs.find(c=>c.id===A);c.open=!c.open;break;}
+    case 'graphTab':openTab(nb,'graph','graph');break;
+    case 'gnode':{if(Date.now()-S.dragMoved<250)return 'no';const id=A;if(nb.con[id])openTab(nb,'concept',id);else openTab(nb,'file',id);break;}
+    case 'toggleLeft':S.ui.left=!S.ui.left;if(S.ui.left&&innerWidth<=900)S.ui.right=false;break;
+    case 'toggleRight':S.ui.right=!S.ui.right;if(S.ui.right&&innerWidth<=900)S.ui.left=false;break;
+    case 'rtab':S.ui.rtab=A;break;
+    case 'appearance':S.ui.appearance=!S.ui.appearance;break;
+    case 'gpanel':S.ui.gp=!S.ui.gp;break;
+    case 'pal':S.pal={q:'',sel:0};S.menu=null;break;
+    case 'palRun':{const it=S.pal.items[+A];S.pal=null;if(it)it.run();break;}
+    case 'openGen':openGen(A||null);break;
+    case 'genGo':genGo();break;
+    case 'sync':doSync();break;
+    case 'matOpen':openMat(A||null);break;
+    case 'matGo':addMaterial();break;
+    case 'newNote':newNote(A||null);break;
+    case 'status':{const f=nb.files[A],o=['todo','rev','mas'];f.status=o[(o.indexOf(f.status)+1)%3];break;}
+    case 'tsort':{const t=nb.st.tsort;if(t.col===A)t.dir*=-1;else{t.col=A;t.dir=1;}break;}
+    case 'editStart':nb.st.edit={id:A,text:serBody(nb.files[A].body)};S.focusEd=true;break;
+    case 'editCancel':nb.st.edit=null;break;
+    case 'editDone':{const ed=nb.st.edit,f=nb.files[ed.id];f.body=ed.text.trim()?parseBody(ed.text):[['p','']];f.when='just now';scanCons(nb,f);const cs=linkFile(nb,f.id);layout(nb,70);nb.st.edit=null;toast(cs.length?`Saved. Linked to ${cs.map(c=>nb.con[c].label).join(', ')} in your graph.`:'Saved. No concepts detected yet.');break;}
+    case 'cite':nb.st.cite={file:A,block:+B};openTab(nb,'file',A);S.scrollToHl=true;break;
+    case 'check':runCheck(nb);break;
+    case 'askChip':askSend(A);break;
+    case 'askSend':askSend();break;
+    case 'askAbout':S.ui.right=true;S.ui.rtab='ask';askSend('Explain '+nb.con[A].label);break;
+    case 'askOpen':nb.st.logs[+A].open=!nb.st.logs[+A].open;break;
+    case 'showGraph':{const m=nb.st.logs[+A];nb.st.hl=m.hl;openTab(nb,'graph','graph');break;}
+    case 'clearHl':nb.st.hl=null;break;
+    case 'relayout':{Object.keys(nb.pos).forEach(k=>delete nb.pos[k]);layout(nb,320);break;}
+    case 'flip':{const ps=nb.st.ps[nb.files[nb.st.tabs[nb.st.cur].id].pk];ps.flip[A]=!ps.flip[A];break;}
+    case 'know':{const ps=nb.st.ps[nb.files[nb.st.tabs[nb.st.cur].id].pk];if(!ps.known.includes(+A))ps.known.push(+A);ps.flip[A]=false;break;}
+    case 'again':{const ps=nb.st.ps[nb.files[nb.st.tabs[nb.st.cur].id].pk];ps.known=ps.known.filter(x=>x!==+A);ps.flip[A]=false;break;}
+    case 'read':{const ps=nb.st.ps[nb.files[nb.st.tabs[nb.st.cur].id].pk];ps.read=true;break;}
+    case 'qpick':{const ch=nb.files[nb.st.tabs[nb.st.cur].id].pk,ps=nb.st.ps[ch],pk=nb.packs[ch],qi=+A,oi=+B;if(ps.ans[qi]!==undefined)break;ps.ans[qi]=oi;if(oi!==pk.quiz[qi].a){makeGap(nb,ch,qi,oi);toast('Saved a gap note so your AI remembers this.','file','Open it',ps.gap[qi]);}break;}
+    case 'simStep':{const ps=nb.st.ps[A];ps.v.dns.step=Math.min(DNSSTEPS.length-1,ps.v.dns.step+1);ps.sim=true;break;}
+    case 'simReset':{const ps=nb.st.ps[A];ps.v.dns.step=0;break;}
+    case 'scroll':{const t=document.getElementById(A);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return 'no';}
+    case 'theme':S.cfg.theme=A;applyCfg();break;
+    case 'accent':S.cfg.accent=A;applyCfg();break;
+    case 'font':S.cfg.font=A;applyCfg();break;
+    case 'preset':applyLayout(A);applyCfg();break;
+  }
+}
+
+'use strict';
+function graphGeom(){
+  const el=document.getElementById('pane');let w=1000,h=640;
+  if(el&&el.clientWidth>200&&el.clientHeight>200){w=el.clientWidth;h=el.clientHeight;}
+  const nb=S.view==='nb'?NB():null,L=60,R=60+(S.ui.gp&&w>760?230:0),T=nb&&nb.st.hl?125:60,B=76;
+  return {w,h,fx:x=>L+(x-70)/860*(w-L-R),fy:y=>T+(y-60)/500*(h-T-B),ix:x=>70+(x-L)/(w-L-R)*860,iy:y=>60+(y-T)/(h-T-B)*500};
+}
+function graphSvgFor(nb){
+  const hl=nb.st.hl,g=graphGeom(),pos={};
+  Object.keys(nb.pos).forEach(k=>pos[k]={x:g.fx(nb.pos[k].x),y:g.fy(nb.pos[k].y)});
+  return drawGraph(nb,{nodes:graphVisible(nb),pos,w:g.w,h:g.h,labels:S.cfg.labels,hlm:hl&&hl.m,hlg:hl&&hl.g});
+}
+function redrawGraph(){const gw=document.querySelector('.gw');if(gw&&S.view==='nb')gw.innerHTML=graphSvgFor(NB());}
+const FOCUS_IDS=['hq','palq','askin','edta','genp','mtitle','mbody','nname'];
+function render(){
+  const ae=document.activeElement;
+  const fid=ae&&ae.id&&FOCUS_IDS.includes(ae.id)?ae.id:null;
+  const ss=fid?ae.selectionStart:0,se=fid?ae.selectionEnd:0;
+  const keeps=[...document.querySelectorAll('[data-keep]')].map(e=>[e.dataset.keep,e.scrollTop]);
+  $('#app').innerHTML=S.view==='home'?homeHtml():wsHtml();
+  $('#ov').innerHTML=overlaysHtml();
+  keeps.forEach(([k,t])=>{if(S.noKeep&&(k==='pane'||k==='hm'))return;const e=document.querySelector(`[data-keep="${k}"]`);if(e)e.scrollTop=t;});
+  S.noKeep=false;
+  if(S.scrollBottom){const l=$('#ailog');if(l)l.scrollTop=l.scrollHeight;S.scrollBottom=false;}
+  if(S.scrollToHl){const h=document.querySelector('.blk.hl');if(h)h.scrollIntoView({block:'center'});S.scrollToHl=false;}
+  if(S.rename&&S.renNew){const r=$('#ren');if(r){r.focus();r.select();}S.renNew=false;}
+  else if(fid){const n=document.getElementById(fid);if(n){n.focus();try{n.setSelectionRange(ss,se);}catch(x){}}}
+  else if(S.pal){const p=$('#palq');if(p)p.focus();}
+  if(S.focusEd){const t=$('#edta');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length);}S.focusEd=false;}
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.closest&&t.closest('#ren'))return;
+  let dirty=false;
+  if(S.rename){commitRename(true);dirty=true;}
+  const el=t.closest('[data-act]');
+  if(S.menu&&!t.closest('.ctx')&&!(el&&/^menu/.test(el.dataset.act))){S.menu=null;dirty=true;}
+  if(el){const r=act(el.dataset.act,el,e);if(r==='no'&&!dirty)return;}
+  else if(!dirty)return;
+  render();
+});
+document.addEventListener('contextmenu',e=>{
+  const el=e.target.closest('[data-ctx]');if(!el)return;
+  e.preventDefault();S.menu={items:ctxFor(el.dataset.ctx),x:e.clientX,y:e.clientY};render();
+});
+document.addEventListener('dblclick',e=>{
+  const el=e.target.closest('[data-dbl]');if(!el)return;
+  const [k,id]=el.dataset.dbl.split(':');startRename(k,id,k==='file'?'h1':undefined);render();
+});
+document.addEventListener('keydown',e=>{
+  const t=e.target;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();S.pal=S.pal?null:{q:'',sel:0};S.menu=null;render();return;}
+  if(e.key==='Escape'){
+    if(S.menu)S.menu=null;else if(S.rename)commitRename(false);else if(S.pal)S.pal=null;
+    else if(S.modal&&!(S.modal.t==='gen'&&NB().st.gen&&NB().st.gen.running))S.modal=null;
+    else if(S.ui.appearance)S.ui.appearance=false;else return;
+    render();return;
+  }
+  if(t.id==='ren'){if(e.key==='Enter'){e.preventDefault();commitRename(true);render();}return;}
+  if(t.id==='askin'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();askSend();render();return;}
+  if(t.id==='palq'&&S.pal){
+    if(e.key==='ArrowDown'){e.preventDefault();S.pal.sel=Math.min(S.pal.n-1,S.pal.sel+1);render();}
+    else if(e.key==='ArrowUp'){e.preventDefault();S.pal.sel=Math.max(0,S.pal.sel-1);render();}
+    else if(e.key==='Enter'){e.preventDefault();act('palRun',{dataset:{a:S.pal.sel}});render();}
+    return;
+  }
+  if(e.key==='Enter'&&t.matches&&t.matches('[data-act]')&&!t.matches('input,textarea,select,button')){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}));}
+});
+document.addEventListener('input',e=>{
+  const t=e.target,nb=S.view==='nb'?NB():null,d=t.dataset||{};
+  if(t.id==='askin'){S.askDraft=t.value;t.style.height='auto';t.style.height=Math.min(120,t.scrollHeight)+'px';}
+  else if(t.id==='hq'){S.home.q=t.value;render();}
+  else if(t.id==='palq'){S.pal.q=t.value;S.pal.sel=0;render();}
+  else if(t.id==='genp'){nb.st.gen.prompt=t.value;$('#genparts').innerHTML=partsChips(nb,nb.st.gen.ch,t.value);}
+  else if(t.id==='edta'){nb.st.edit.text=t.value;$('#edcons').innerHTML=consChips(nb,detectCons(nb,t.value));}
+  else if(t.id==='mtitle'){S.modal.f.title=t.value;}
+  else if(t.id==='mbody'){S.modal.f.body=t.value;$('#mcons').innerHTML=consChips(nb,detectCons(nb,t.value));}
+  else if(t.id==='nname'){S.modal.f.name=t.value;}
+  else if(d.sim){
+    const ps=nb.st.ps[d.ch],k=nb.packs[d.ch].sim,v=ps.v[k];v[d.sim]=+t.value;ps.sim=true;
+    const lab=document.querySelector(`[data-lab="${d.sim}"]`);if(lab)lab.textContent=t.value;
+    $('#simout').innerHTML=simOut(k,v,d.ch);
+  }
+  else if(d.cfgr){S.cfg.fs=+t.value;applyCfg();const b=document.querySelector('.drawer b');if(b)b.textContent=t.value+'px';}
+});
+document.addEventListener('change',e=>{
+  const t=e.target,d=t.dataset||{};let r=true;
+  if(d.chg==='sort')S.home.sort=t.value;
+  else if(d.gshow)S.cfg.gShow[d.gshow]=t.checked;
+  else if(d.labels)S.cfg.labels=t.checked;
+  else if(d.gsrc)NB().st.gen.src[d.gsrc]=t.checked;
+  else if(d.tog){const k=d.tog;if(k==='left')S.ui.left=t.checked;else if(k==='right')S.ui.right=t.checked;else S.cfg[k]=t.checked;applyCfg();}
+  else if(d.nnc!==undefined)S.modal.f.course=+d.nnc;
+  else if(d.mf)S.modal.f[d.mf]=t.value;
+  else r=false;
+  if(r)render();
+});
+
+/* home drag and drop */
+document.addEventListener('dragstart',e=>{
+  const el=e.target.closest&&e.target.closest('[data-drag]');if(!el)return;
+  S.drag=el.dataset.drag;e.dataTransfer.setData('text/plain',S.drag);e.dataTransfer.effectAllowed='move';el.classList.add('drag');
+});
+document.addEventListener('dragover',e=>{
+  if(!S.drag)return;
+  const n=e.target.closest('[data-dropnb]'),s=e.target.closest('[data-dropsec]');
+  const key=n?'n:'+n.dataset.dropnb:s?'s:'+s.dataset.dropsec:null;
+  if(!key)return;e.preventDefault();e.dataTransfer.dropEffect='move';
+  if(S.dragOver!==key){document.querySelectorAll('.dropt').forEach(x=>x.classList.remove('dropt'));(n||s).classList.add('dropt');S.dragOver=key;}
+});
+document.addEventListener('drop',e=>{
+  if(!S.drag)return;
+  const n=e.target.closest('[data-dropnb]'),s=e.target.closest('[data-dropsec]');
+  if(!n&&!s)return;e.preventDefault();
+  if(n)homeDrop('nb',n.dataset.dropnb);else homeDrop('sec',s.dataset.dropsec);
+  S.drag=null;S.dragOver=null;render();
+});
+document.addEventListener('dragend',()=>{if(!S.drag&&!S.dragOver)return;S.drag=null;S.dragOver=null;render();});
+
+/* graph: drag nodes, hover to focus neighbours */
+let gd=null;
+document.addEventListener('pointerdown',e=>{
+  const g=e.target.closest&&e.target.closest('.gw .gn');if(!g||e.button!==0)return;
+  gd={id:g.dataset.id,x:e.clientX,y:e.clientY,moved:false};
+});
+window.addEventListener('pointermove',e=>{
+  if(!gd)return;
+  if(!gd.moved&&Math.hypot(e.clientX-gd.x,e.clientY-gd.y)<5)return;
+  gd.moved=true;const svg=document.querySelector('.gw svg');if(!svg)return;
+  const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+  const gg=graphGeom();NB().pos[gd.id]={x:Math.max(40,Math.min(960,gg.ix(p.x))),y:Math.max(30,Math.min(620,gg.iy(p.y)))};redrawGraph();
+});
+window.addEventListener('pointerup',()=>{if(gd&&gd.moved)S.dragMoved=Date.now();gd=null;});
+document.addEventListener('mouseover',e=>{
+  const g=e.target.closest&&e.target.closest('.gw .gn');if(!g||gd)return;
+  const svg=g.closest('svg'),id=g.dataset.id,nbr=new Set((g.dataset.nbr||'').split(',').concat(id));
+  svg.classList.add('dimmed');
+  svg.querySelectorAll('.gn').forEach(n=>n.classList.toggle('nbh',nbr.has(n.dataset.id)));
+  svg.querySelectorAll('.ge').forEach(l=>l.classList.toggle('nbh',l.dataset.a===id||l.dataset.b===id));
+});
+document.addEventListener('mouseout',e=>{
+  const g=e.target.closest&&e.target.closest('.gw .gn');
+  if(!g||(e.relatedTarget&&g.contains(e.relatedTarget)))return;
+  if(gd)return;redrawGraph();
+});
+
+(function init(){
+  try{const c=JSON.parse(localStorage.getItem('cb4cfg')||'null');if(c){Object.assign(S.cfg,c);S.cfg.gShow=Object.assign({concept:true,mat:true,note:true,pack:true,gap:true},c.gShow||{});}}catch(e){}
+  NBMETA.forEach(m=>{S.nbs[m.id]=buildNb(m);});
+  if(innerWidth<=900){S.ui.left=false;S.ui.right=false;}
+  applyCfg();render();
+})();
+
+</script>
+</body>
+</html>

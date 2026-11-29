@@ -415,3 +415,23 @@ def review_edge(
         (edge_id, *scope),
     ).fetchone()
     return dict(edge)
+
+
+@router.get("/{course_id}/outline")
+def course_outline(course: CourseDep, conn: ConnDep) -> dict[str, Any]:
+    """Chapters with their materials, for the sidebar. Uploaded PDFs that no material points at are listed
+    as the student's own, unfiled, while the course has no chapters (the demo's materials already open its PDF)."""
+    cid, uid = course["id"], course["user_id"]
+    chapters = [dict(r) for r in conn.execute(
+        "SELECT id, number, title, page_from, page_to FROM course_chapters WHERE course_id = ? AND user_id = ? ORDER BY number", (cid, uid))]
+    mats = [dict(r) | {"synced": bool(r["synced"]), "is_new": bool(r["is_new"]), "is_demo": bool(r["is_demo"])} for r in conn.execute(
+        "SELECT id, chapter_id, title, kind, origin, synced, is_new, source_file_id, page_from, is_demo FROM course_materials "
+        "WHERE course_id = ? AND user_id = ? ORDER BY sort", (cid, uid))]
+    linked = {m["source_file_id"] for m in mats if m["source_file_id"]}
+    for f in conn.execute("SELECT id, filename FROM source_files WHERE course_id = ? AND user_id = ? ORDER BY created_at", (cid, uid)):
+        if f["id"] not in linked and not chapters:
+            mats.append({"id": f"file-{f['id']}", "chapter_id": None, "title": f["filename"], "kind": "doc", "origin": "mine",
+                         "synced": False, "is_new": False, "source_file_id": f["id"], "page_from": 1, "is_demo": False})
+    for ch in chapters:
+        ch["materials"] = [m for m in mats if m["chapter_id"] == ch["id"]]
+    return {"chapters": chapters, "unfiled": [m for m in mats if m["chapter_id"] is None]}

@@ -384,3 +384,20 @@ def test_owner_can_approve_and_reject_an_edge(client):
     assert rejected.status_code == 200
     assert rejected.json()["review_status"] == "rejected"
     assert rejected.json()["reviewer_note"] == "Not a real prerequisite"
+
+
+def test_demo_outline_has_chapters_materials_and_one_waiting_chapter(client):
+    course_id = demo_course(client, "a")
+    assert client.post("/api/auth/demo/a").status_code == 200  # a second login does not seed twice
+    out = client.get(f"/api/courses/{course_id}/outline").json()
+    assert [c["number"] for c in out["chapters"]] == list(range(1, 8))
+    assert out["chapters"][-1]["materials"] == []
+    origins = {m["origin"] for c in out["chapters"] for m in c["materials"]}
+    assert origins == {"lms", "mine", "other"}
+    assert [m["kind"] for m in out["unfiled"]] == ["assignment"]
+
+
+def test_outline_of_new_course_lists_no_chapters(client):
+    register_and_login(client, "outline@x.id")
+    cid = client.post("/api/courses", json={"title": "Calc II", "code": "M102"}).json()["id"]
+    assert client.get(f"/api/courses/{cid}/outline").json() == {"chapters": [], "unfiled": []}

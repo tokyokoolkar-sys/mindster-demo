@@ -1,0 +1,1354 @@
+<!doctype html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mindster · end-to-end mockup</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============ Themes: two calm colours + one pop ============ */
+[data-theme="paper"]  { --bg:#efe9dc; --ink:#1d2433; --soft:#6d6a62; --card:#fbf8f1; --line:#ddd5c3; --pop:#e0542c; --ok:#3f7d4e; --warn:#b7791f; --f1:#e4dccb; --f2:#1d2433; --sheet:#fffdf8; }
+[data-theme="chalk"]  { --bg:#22262a; --ink:#ece4d2; --soft:#9a958a; --card:#2c3136; --line:#3c4248; --pop:#ff7a3d; --ok:#9bd17a; --warn:#e8b04a; --f1:#2a2f34; --f2:#d8ccb0; --sheet:#fbf8f1; }
+[data-theme="signal"] { --bg:#0f1d22; --ink:#d7ebe8; --soft:#7a9a97; --card:#13262c; --line:#23414a; --pop:#ff6b5b; --ok:#4fe0c0; --warn:#f2c14e; --f1:#12252b; --f2:#3fd1b5; --sheet:#fbf8f1; }
+
+* { box-sizing:border-box; }
+html,body { margin:0; height:100%; }
+body { background:var(--bg); color:var(--ink); font:14px/1.5 Inter, system-ui, sans-serif; overflow:hidden; transition:background .5s, color .5s; }
+button { font:inherit; color:inherit; }
+#field { position:fixed; left:-3vw; top:-3vh; width:106vw; height:106vh; z-index:0; transform:translate(calc(var(--mx,0) * -14px), calc(var(--my,0) * -10px)); }
+#engrave { position:fixed; left:-3vw; top:-3vh; width:106vw; height:106vh; z-index:0; display:none; }
+body.bg-engrave #engrave { display:block; } body.bg-engrave #field { display:none; }
+body.bg-engrave #orbs i { opacity:.28; }
+#fx { position:fixed; inset:0; width:100vw; height:100vh; z-index:80; pointer-events:none; display:none; }
+#fx.on { display:block; pointer-events:auto; cursor:pointer; }
+.skiphint { position:fixed; z-index:81; right:20px; bottom:16px; font:500 11px "JetBrains Mono"; letter-spacing:.08em; text-transform:uppercase; color:#fffa; opacity:0; transition:opacity .4s; pointer-events:none; mix-blend-mode:difference; }
+#fx.on + .skiphint { opacity:1; }
+/* quick tab crossfade: out in 120 ms, in with a short blur */
+#center.leaving > * { opacity:0; filter:blur(8px); transform:translateY(-6px); transition:opacity .12s, filter .12s, transform .12s; }
+/* Depth layer 2: soft colour orbs the glass can blur. They drift, and follow the pointer more than the field does. */
+body.bg-engrave #orbs { display:none; }
+#orbs { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+#orbs i { position:absolute; border-radius:50%; filter:blur(70px); opacity:.5; mix-blend-mode:multiply; animation:orb 22s ease-in-out infinite alternate; }
+[data-theme="chalk"] #orbs i, [data-theme="signal"] #orbs i { mix-blend-mode:screen; opacity:.3; }
+#orbs i:nth-child(1) { width:42vw; height:42vw; left:-8vw; top:-12vw; background:var(--pop); translate:calc(var(--mx,0) * 40px) calc(var(--my,0) * 30px); }
+#orbs i:nth-child(2) { width:36vw; height:36vw; right:-6vw; bottom:-14vw; background:var(--ok); animation-duration:27s; translate:calc(var(--mx,0) * -50px) calc(var(--my,0) * -36px); }
+#orbs i:nth-child(3) { width:26vw; height:26vw; left:38vw; top:30vh; background:var(--f2); opacity:.16; animation-duration:31s; translate:calc(var(--mx,0) * 24px) calc(var(--my,0) * 50px); }
+@keyframes orb { 50% { transform:translate(6vw, 4vh) scale(1.12); } 100% { transform:translate(-3vw, 8vh) scale(.92); } }
+.mono { font:500 11px "JetBrains Mono", monospace; letter-spacing:.04em; color:var(--soft); }
+.up { text-transform:uppercase; letter-spacing:.1em; }
+.serif { font-family:"Instrument Serif", serif; font-weight:400; }
+.serif i, h1 i, h2 i { color:var(--pop); }
+.muted { color:var(--soft); }
+.tag { display:inline-block; font:500 10px "JetBrains Mono"; padding:2px 7px; border-radius:99px; border:1px solid currentColor; text-transform:uppercase; letter-spacing:.06em; vertical-align:middle; white-space:nowrap; }
+.tag.working { color:var(--ok); } .tag.replay { color:var(--warn); } .tag.planned { color:var(--soft); border-style:dashed; } .tag.pop { color:var(--pop); }
+.btn { border:0; cursor:pointer; font-weight:600; font-size:13px; padding:9px 15px; border-radius:11px; background:var(--pop); color:#fff;
+  box-shadow:0 3px 0 color-mix(in srgb, var(--pop) 62%, #000); transition:transform .12s, box-shadow .12s, opacity .2s; white-space:nowrap; }
+.btn:active { transform:translateY(3px); box-shadow:none; }
+.btn.ghost { background:transparent; color:var(--ink); box-shadow:inset 0 0 0 1px var(--line); }
+.btn.ghost:active { transform:translateY(1px); }
+.btn.sm { padding:6px 11px; font-size:12px; border-radius:9px; }
+.btn[disabled] { opacity:.45; pointer-events:none; }
+.inp { width:100%; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:11px; padding:10px 13px; font:14px Inter; outline:none; transition:.2s; }
+.inp:focus { border-color:var(--pop); box-shadow:0 0 0 4px color-mix(in srgb, var(--pop) 18%, transparent); }
+:focus-visible { outline:2px solid var(--pop); outline-offset:2px; }
+.glass { background:color-mix(in srgb, var(--card) 64%, transparent); backdrop-filter:blur(26px) saturate(1.7); -webkit-backdrop-filter:blur(26px) saturate(1.7);
+  box-shadow:inset 0 1px 0 #ffffff70, inset 0 0 0 1px #ffffff26, 0 1px 2px #0000001a, 0 12px 24px -16px #0006, 0 40px 80px -40px #0009; }
+[data-theme="chalk"] .glass, [data-theme="signal"] .glass { box-shadow:inset 0 1px 0 #ffffff1c, inset 0 0 0 1px #ffffff12, 0 12px 24px -16px #000a, 0 40px 80px -40px #000; }
+/* acrylic grain on glass */
+.glass::before { content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:.07; mix-blend-mode:overlay;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.pane, header.top, .login, .cpanel, .maphint, .legend { isolation:isolate; }
+.pane { position:relative; }
+/* pointer spotlight on panes */
+.pane::after { content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; transition:opacity .4s;
+  background:radial-gradient(420px circle at var(--sx, 50%) var(--sy, 50%), color-mix(in srgb, var(--pop) 9%, transparent), transparent 60%); }
+.pane:hover::after { opacity:1; }
+/* depth of field: what is behind a dialog or the gap card goes soft */
+.view { transition:filter .6s cubic-bezier(.2,1,.3,1), transform .6s cubic-bezier(.2,1,.3,1); }
+body.dof .view, body.dof header.top { filter:blur(7px) saturate(.85); transform:scale(.982); }
+body.dof-lite .view .pane:not(:hover) { filter:blur(1.6px); }
+.pane { transition:filter .5s, transform .5s cubic-bezier(.2,1.3,.4,1), box-shadow .4s; }
+.scrim { backdrop-filter:blur(3px); background:#0003 !important; }
+
+/* ============ App frame ============ */
+#app { position:relative; z-index:1; height:100vh; display:flex; flex-direction:column; }
+.view { flex:1; min-height:0; animation:viewin .55s cubic-bezier(.2,1,.3,1); }
+@keyframes viewin { from { opacity:0; transform:translateY(14px) scale(.99); filter:blur(10px); } }
+.st { animation:rise .6s cubic-bezier(.2,1.2,.3,1) both; animation-delay:calc(var(--i, 0) * 32ms); }
+@keyframes rise { from { opacity:0; transform:translateY(10px); filter:blur(6px); } }
+header.top { display:flex; align-items:center; gap:14px; margin:12px 16px 0; padding:7px 8px 7px 16px; border-radius:999px; box-shadow:0 10px 30px -20px #0007; position:relative; z-index:5; }
+.brand { font:400 25px/1 "Instrument Serif"; cursor:pointer; background:none; border:0; padding:0; }
+.brand i { color:var(--pop); }
+.crumbs { flex:1; display:flex; gap:8px; align-items:center; min-width:0; }
+.crumbs button { background:none; border:0; cursor:pointer; padding:0; color:var(--soft); }
+.crumbs button:hover { color:var(--ink); }
+.themes { display:flex; gap:3px; background:color-mix(in srgb, var(--ink) 6%, transparent); padding:3px; border-radius:999px; }
+.themes button { border:0; background:transparent; color:var(--soft); font:500 12px Inter; padding:5px 11px; border-radius:999px; cursor:pointer; transition:.25s; }
+.themes button[aria-pressed="true"] { background:var(--card); color:var(--ink); box-shadow:0 1px 3px #0002; }
+.avatar { width:30px; height:30px; border-radius:50%; background:var(--ink); color:var(--card); display:grid; place-items:center; font-weight:600; font-size:12px; border:0; cursor:pointer; }
+
+/* ============ Sign in ============ */
+.signin { height:100%; display:grid; grid-template-columns:1.1fr .9fr; }
+.hero { padding:9vh 7vw; display:flex; flex-direction:column; justify-content:flex-end; }
+.hero h1 { font:400 clamp(48px, 6.4vw, 92px)/.95 "Instrument Serif"; margin:0 0 18px; }
+.hero p { max-width:470px; font-size:16px; color:var(--soft); margin:0; }
+.login { position:relative; align-self:end; margin:0 7vw 9vh 0; padding:28px; border-radius:22px; width:min(400px, 100%); justify-self:end; box-shadow:0 30px 60px -30px #0008; }
+.login h2 { margin:0 0 4px; font:400 30px "Instrument Serif"; }
+.login label { display:block; margin:14px 0 6px; font-size:12px; color:var(--soft); }
+.or { display:flex; align-items:center; gap:10px; margin:18px 0; color:var(--soft); font-size:12px; }
+.or::before, .or::after { content:""; flex:1; height:1px; background:var(--line); }
+.demos { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+
+/* ============ Library ============ */
+.library { height:100%; overflow:auto; padding:34px max(32px, 8vw) 60px; }
+.library h1 { font:400 54px/1 "Instrument Serif"; margin:0 0 8px; }
+.libbar { display:flex; gap:10px; align-items:center; margin:22px 0 18px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:18px; }
+.course { border-radius:18px; overflow:hidden; cursor:pointer; text-align:left; border:0; padding:0; background:var(--card); box-shadow:0 18px 40px -28px #0008; transition:transform .35s cubic-bezier(.2,1.5,.4,1), box-shadow .3s; }
+.course { will-change:transform; transition:transform .25s ease-out, box-shadow .3s; }
+.course:hover { box-shadow:0 40px 60px -30px #000a; }
+.course .cover svg { transition:transform .5s cubic-bezier(.2,1,.3,1); }
+.course:hover .cover svg { transform:scale(1.08) translate(calc(var(--tx,0) * -10px), calc(var(--ty,0) * -8px)); }
+.grid { perspective:1200px; }
+.cover { height:120px; position:relative; background:var(--ink); overflow:hidden; }
+.cover svg { position:absolute; inset:0; width:100%; height:100%; }
+.cover .glyph { position:absolute; left:14px; bottom:12px; font:400 30px/1 "Instrument Serif"; color:var(--card); }
+.course .body { padding:14px 16px 16px; }
+.course h3 { margin:0 0 2px; font-size:16px; }
+.meter { height:4px; border-radius:9px; background:var(--line); margin:12px 0 10px; overflow:hidden; }
+.meter i { display:block; height:100%; background:var(--pop); border-radius:9px; }
+.course.new { display:grid; place-items:center; min-height:250px; background:color-mix(in srgb, var(--card) 45%, transparent); backdrop-filter:blur(18px); box-shadow:inset 0 0 0 2px var(--line); border:0; }
+.course.new .plus { width:46px; height:46px; border-radius:50%; display:grid; place-items:center; margin:0 auto 10px; background:color-mix(in srgb, var(--pop) 14%, transparent); color:var(--pop); font-size:24px; }
+.course.planned { cursor:default; opacity:.8; }
+.course.planned:hover { transform:none; }
+
+/* ============ Notebook workspace ============ */
+.nb { height:100%; display:grid; grid-template-columns:248px minmax(0,1fr) 380px; gap:14px; padding:14px 16px 16px; }
+.pane { border-radius:18px; box-shadow:0 18px 40px -28px #0008; display:flex; flex-direction:column; min-height:0; overflow:hidden; }
+.tree { overflow:auto; padding:10px 8px 14px; }
+.tree h4 { margin:14px 10px 6px; display:flex; justify-content:space-between; align-items:center; font:500 10.5px "JetBrains Mono"; text-transform:uppercase; letter-spacing:.12em; color:var(--soft); }
+.ti { display:flex; align-items:center; gap:8px; width:100%; border:0; background:none; text-align:left; padding:6px 10px; border-radius:8px; cursor:pointer; color:var(--ink); font-size:13px; transition:background .15s; }
+.ti:hover { background:color-mix(in srgb, var(--ink) 6%, transparent); }
+.ti.on { background:color-mix(in srgb, var(--pop) 13%, transparent); }
+.ti .ic { width:16px; text-align:center; color:var(--soft); flex:none; }
+.ti .r { margin-left:auto; }
+.dot { width:7px; height:7px; border-radius:50%; background:var(--soft); flex:none; }
+.dot.gap { background:var(--pop); animation:pulse 1.6s infinite; }
+.dot.pass { background:var(--ok); }
+.count { font:500 10px "JetBrains Mono"; background:var(--pop); color:#fff; border-radius:99px; padding:1px 6px; }
+
+/* tabs */
+.tabs { display:flex; gap:2px; padding:8px 8px 0; border-bottom:1px solid var(--line); overflow-x:auto; flex:none; }
+.tab { display:flex; align-items:center; gap:7px; border:0; background:none; cursor:pointer; padding:8px 12px; border-radius:10px 10px 0 0; color:var(--soft); font-size:12.5px; white-space:nowrap; position:relative; }
+.tab.on { color:var(--ink); background:var(--card); }
+.tab.on::after { content:""; position:absolute; left:10px; right:10px; bottom:-1px; height:2px; background:var(--pop); border-radius:2px; animation:grow .35s cubic-bezier(.2,1,.3,1); }
+.tab .x { opacity:.5; padding:0 2px; border-radius:4px; } .tab .x:hover { opacity:1; background:var(--line); }
+@keyframes grow { from { transform:scaleX(0); } }
+.center { flex:1; min-height:0; overflow:auto; position:relative; }
+.doc { padding:26px 34px 60px; max-width:860px; animation:viewin .3s cubic-bezier(.2,1,.3,1); }
+.doc h1 { font:400 44px/1.02 "Instrument Serif"; margin:4px 0 6px; }
+.doc h2 { font:500 11px "JetBrains Mono"; text-transform:uppercase; letter-spacing:.12em; color:var(--soft); margin:30px 0 10px; }
+.crumb { font-size:12px; color:var(--soft); }
+
+/* overview */
+.drop { margin-top:22px; border:2px dashed var(--line); border-radius:16px; padding:22px; display:flex; gap:18px; align-items:center; transition:.2s; background:color-mix(in srgb, var(--card) 50%, transparent); }
+.drop.over { border-color:var(--pop); background:color-mix(in srgb, var(--pop) 8%, transparent); transform:scale(1.01); }
+.drop .big { width:52px; height:52px; border-radius:14px; display:grid; place-items:center; background:var(--ink); color:var(--card); font-size:22px; flex:none; }
+.table { width:100%; border-collapse:collapse; font-size:13px; }
+.table th { text-align:left; font:500 10.5px "JetBrains Mono"; text-transform:uppercase; letter-spacing:.08em; color:var(--soft); padding:8px 10px; border-bottom:1px solid var(--line); }
+.table td { padding:10px; border-bottom:1px solid var(--line); }
+.table tr.click { cursor:pointer; } .table tr.click:hover td { background:color-mix(in srgb, var(--ink) 4%, transparent); }
+.chips { display:flex; flex-wrap:wrap; gap:6px; }
+.chip { border:0; cursor:pointer; padding:5px 11px; border-radius:99px; font-size:12px; background:color-mix(in srgb, var(--ink) 6%, transparent); transition:.15s; }
+.chip:hover { background:color-mix(in srgb, var(--pop) 15%, transparent); }
+.chip.gap { background:color-mix(in srgb, var(--pop) 18%, transparent); color:var(--pop); }
+.cards3 { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:12px; }
+.pcard { padding:16px; border-radius:14px; border:1px dashed var(--line); background:color-mix(in srgb, var(--card) 60%, transparent); }
+.pcard b { display:block; margin:8px 0 4px; }
+.pcard p { margin:0; font-size:12.5px; color:var(--soft); }
+.stage { display:flex; align-items:center; gap:10px; padding:7px 0; font-size:13px; color:var(--soft); transition:color .3s; }
+.stage .s { width:18px; height:18px; border-radius:50%; border:2px solid var(--line); display:grid; place-items:center; font-size:10px; flex:none; transition:.3s; }
+.stage.run { color:var(--ink); } .stage.run .s { border-color:var(--pop); border-top-color:transparent; animation:spin .8s linear infinite; }
+.stage.done { color:var(--ink); } .stage.done .s { background:var(--ok); border-color:var(--ok); color:#fff; }
+.stage.warn .s { background:var(--warn); border-color:var(--warn); color:#fff; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.bar { height:6px; border-radius:9px; background:var(--line); overflow:hidden; margin:8px 0 12px; }
+.bar i { display:block; height:100%; width:0; background:var(--pop); transition:width .5s cubic-bezier(.2,.8,.2,1); }
+
+/* pdf viewer */
+.pdfwrap { display:flex; flex-direction:column; position:absolute; inset:0; }
+.pdfbar { display:flex; align-items:center; gap:8px; padding:10px 16px; border-bottom:1px solid var(--line); flex:none; }
+.pages { flex:1; overflow:auto; padding:20px; scroll-behavior:smooth; }
+.page { position:relative; background:var(--sheet); color:#222; border-radius:6px; padding:34px 40px; margin:0 auto 20px; max-width:560px; min-height:640px;
+  box-shadow:0 1px 2px #0002, 0 16px 34px -22px #0008; font:13.5px/1.65 Georgia, serif; transition:transform .5s cubic-bezier(.2,1.4,.4,1), box-shadow .4s; }
+.page h3 { margin:0 0 12px; font:600 18px Georgia; }
+.page .ln { height:7px; border-radius:4px; background:#ebe5d8; margin:10px 0; }
+.page .ln.s { width:64%; }
+.page .eqp { margin:16px 0; padding:12px 14px; background:#f6f2e8; border-radius:6px; text-align:center; font-family:"JetBrains Mono"; font-size:13px; }
+.page .no { position:absolute; bottom:14px; right:18px; font:10px "JetBrains Mono"; color:#999; }
+.page .srcb { position:absolute; top:14px; right:18px; font:10px "JetBrains Mono"; color:#b05a2c; text-transform:uppercase; letter-spacing:.08em; }
+.page.focus { transform:scale(1.012); box-shadow:0 0 0 3px var(--pop), 0 26px 44px -24px #0009; }
+.page mark { background:linear-gradient(transparent 55%, color-mix(in srgb, var(--pop) 42%, transparent) 55%) no-repeat; background-size:0% 100%; color:inherit; transition:background-size 1s cubic-bezier(.6,0,.2,1) .35s; }
+.page.focus mark { background-size:100% 100%; }
+.page .flag { background:#ffe2b8; outline:1px dashed #c98a1c; border-radius:3px; padding:0 2px; }
+
+/* map */
+.mapwrap { position:absolute; inset:0; overflow:hidden; }
+.mapwrap svg { width:100%; height:100%; display:block; }
+.edge { fill:none; stroke:color-mix(in srgb, var(--ink) 28%, transparent); stroke-width:1.5; transition:stroke .4s, opacity .4s; stroke-dasharray:3 5; animation:march 2.6s linear infinite; }
+.node .c { filter:drop-shadow(0 6px 8px #0003); }
+.edge.dim, .node.dim { opacity:.18; }
+.edge.walk { stroke:var(--pop); stroke-width:2.5; stroke-dasharray:6 8; animation:march .6s linear infinite; }
+.edge.hl { stroke:var(--pop); stroke-width:2.2; }
+.node { cursor:pointer; transition:opacity .4s; }
+.node .c { fill:var(--card); stroke:var(--ink); stroke-width:1.5; transition:.35s; }
+.node text { fill:var(--ink); font:500 11.5px Inter; text-anchor:middle; pointer-events:none; }
+.node text.ab { font:600 10px "JetBrains Mono"; }
+.node:hover .c, .node:focus .c { stroke:var(--pop); stroke-width:2.5; }
+.node:focus, .node:focus-visible { outline:none; }   /* the ring on the circle already shows focus */
+.node.on .c { fill:var(--ink); } .node.on text.ab { fill:var(--card); }
+.node.pass .c { fill:var(--ok); stroke:var(--ok); } .node.pass text.ab { fill:#fff; }
+.node.hl .c { stroke:var(--pop); stroke-width:3; }
+.node.gap .c { fill:url(#gapdots); stroke:var(--pop); stroke-width:3; }
+.node .halo { fill:none; stroke:var(--pop); stroke-width:2; opacity:0; transform-box:fill-box; transform-origin:center; }
+.node.gap .halo { animation:halo 1.8s ease-out infinite; }
+.runner { fill:var(--pop); filter:drop-shadow(0 0 6px var(--pop)); }
+.maphint { position:absolute; left:16px; top:14px; right:16px; display:flex; gap:10px; align-items:center; padding:9px 14px; border-radius:12px; font-size:12.5px; z-index:2; }
+.legend { position:absolute; left:16px; bottom:14px; display:flex; gap:14px; padding:8px 14px; border-radius:12px; font-size:11.5px; z-index:2; }
+.legend span::before { content:""; display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; vertical-align:-1px; background:var(--c); border:1.5px solid var(--b, var(--c)); }
+.cpanel { position:absolute; right:14px; top:64px; bottom:14px; width:330px; padding:22px; border-radius:18px; overflow:auto; z-index:3; transform:translateX(115%); transition:transform .6s cubic-bezier(.2,1.2,.4,1); box-shadow:0 30px 60px -30px #0009; }
+.cpanel.in { transform:none; }
+.cpanel h2 { font:400 34px/1 "Instrument Serif"; margin:6px 0 10px; }
+.eqbox { margin:14px 0; padding:14px; border-radius:12px; background:color-mix(in srgb, var(--ink) 5%, transparent); text-align:center; font-size:17px; overflow:hidden; }
+
+/* trace */
+.problem { padding:20px 22px; border-radius:16px; background:color-mix(in srgb, var(--ink) 5%, transparent); margin:16px 0; }
+.problem .eqbox { background:none; margin:8px 0 14px; font-size:22px; text-align:left; padding:0; }
+.row { display:flex; gap:8px; align-items:center; }
+.row .inp { font-family:"JetBrains Mono"; }
+.path { display:flex; align-items:center; margin:26px 4px 54px; }
+.pnode { position:relative; width:40px; height:40px; border-radius:50%; display:grid; place-items:center; flex:none; background:var(--card); box-shadow:inset 0 0 0 2px var(--line); font:600 13px "JetBrains Mono"; transition:.4s; }
+.pnode span { position:absolute; top:48px; left:50%; transform:translateX(-50%); white-space:nowrap; font:500 12px Inter; color:var(--soft); }
+.pnode.now { box-shadow:inset 0 0 0 2px var(--pop), 0 0 0 7px color-mix(in srgb, var(--pop) 16%, transparent); }
+.pnode.now span { color:var(--ink); }
+.pnode.pass { background:var(--ok); color:#fff; box-shadow:none; animation:boing .6s cubic-bezier(.2,1.8,.4,1); }
+.pnode.gap { background:radial-gradient(circle, var(--pop) 1.3px, transparent 1.7px) 0 0/5px 5px, var(--card); box-shadow:inset 0 0 0 2px var(--pop); color:var(--pop); animation:pulse 1.6s infinite; }
+.plink { flex:1; height:2px; background:var(--line); position:relative; overflow:hidden; }
+.plink i { position:absolute; inset:0; background:var(--pop); transform:scaleX(0); transform-origin:left; transition:transform .8s cubic-bezier(.6,0,.2,1); }
+.plink.done i { transform:scaleX(1); }
+.checkbox { padding:18px 20px; border-radius:16px; border:1px solid var(--line); background:var(--card); animation:viewin .4s; }
+.shake { animation:shake .35s; border-color:var(--pop) !important; }
+.hist { margin-top:20px; font-size:13px; }
+.hist div { display:flex; gap:10px; padding:6px 0; border-top:1px solid var(--line); }
+.note { margin-top:14px; padding:12px 14px; border-left:3px solid var(--pop); background:color-mix(in srgb, var(--pop) 7%, transparent); border-radius:0 10px 10px 0; font-size:13px; }
+
+/* gaps */
+.gaprow { display:grid; grid-template-columns:1fr auto; gap:14px; padding:16px 18px; border-radius:14px; background:var(--card); box-shadow:0 10px 24px -20px #0008; margin-bottom:10px; animation:viewin .45s; }
+.gaprow h3 { margin:0 0 2px; font:400 26px/1.1 "Instrument Serif"; }
+.steps3 { display:flex; gap:4px; margin:10px 0 4px; }
+.steps3 i { width:28px; height:6px; border-radius:9px; background:var(--line); transition:background .4s; }
+.steps3 i.on { background:var(--ok); }
+
+/* review */
+.review { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:16px; }
+.review .page { min-height:auto; max-width:none; margin:0; }
+textarea.inp { min-height:150px; font:13px/1.6 "JetBrains Mono"; resize:vertical; }
+
+/* ask panel */
+.askhead { display:flex; align-items:center; gap:8px; padding:12px 16px 10px; border-bottom:1px solid var(--line); }
+.askhead b { flex:1; }
+.reading { margin:12px 14px 0; padding:10px 12px; border-radius:12px; font-size:12px; color:var(--soft); background:color-mix(in srgb, var(--ink) 5%, transparent); }
+.chat { flex:1; overflow:auto; padding:6px 16px 16px; scroll-behavior:smooth; }
+.sugg { display:flex; flex-direction:column; gap:6px; margin-top:12px; }
+.sugg button { text-align:left; border:1px solid var(--line); background:var(--card); border-radius:12px; padding:9px 12px; cursor:pointer; font-size:13px; transition:.15s; }
+.sugg button:hover { border-color:var(--pop); transform:translateX(3px); }
+.qbub { margin:16px 0 10px auto; max-width:85%; width:fit-content; background:var(--ink); color:var(--card); padding:9px 13px; border-radius:14px 14px 4px 14px; font-size:13.5px; animation:viewin .35s; }
+.abub { opacity:0; transform:translateY(12px); filter:blur(8px); transition:opacity .6s, transform .8s cubic-bezier(.2,1.4,.4,1), filter .7s; }
+.abub.in { opacity:1; transform:none; filter:none; }
+.abub p { margin:0 0 10px; font-size:14px; }
+.abub .eqbox .katex, .cpanel .eqbox .katex { display:inline-block; clip-path:inset(0 100% 0 0); transition:clip-path 1.2s cubic-bezier(.6,0,.2,1) .2s; }
+.abub.in .eqbox .katex, .cpanel.in .eqbox .katex { clip-path:inset(0 0 0 0); }
+.cite { display:inline-flex; align-items:center; gap:6px; border:0; cursor:pointer; font:500 12px Inter; color:var(--card); background:var(--ink); padding:4px 10px 4px 5px; border-radius:99px; margin:2px 5px 4px 0; box-shadow:0 2px 0 color-mix(in srgb, var(--ink) 60%, #000); transition:transform .15s; }
+.cite:hover { transform:translateY(-1px); }
+.cite b { background:var(--pop); color:#fff; border-radius:99px; padding:0 6px; }
+.status { display:flex; gap:8px; align-items:center; margin:8px 0 10px; flex-wrap:wrap; }
+.banner { padding:10px 12px; border-radius:12px; font-size:13px; margin-bottom:10px; }
+.banner.conf { background:color-mix(in srgb, var(--warn) 14%, transparent); }
+.banner.ins { background:color-mix(in srgb, var(--ink) 6%, transparent); }
+.readbox { margin-top:10px; border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:12.5px; }
+.readbox div { display:flex; gap:8px; padding:4px 0; align-items:center; }
+.readbox .pg { font:500 11px "JetBrains Mono"; min-width:34px; color:var(--pop); }
+.tele { margin-top:8px; }
+.askform { display:flex; gap:8px; padding:12px 14px 14px; border-top:1px solid var(--line); }
+.typing span { display:inline-block; width:6px; height:6px; margin-right:4px; border-radius:50%; background:var(--soft); animation:blink 1s infinite; }
+.typing span:nth-child(2) { animation-delay:.15s; } .typing span:nth-child(3) { animation-delay:.3s; }
+
+/* floating gap card, toast, modal, beam */
+.gapcard { position:fixed; right:28px; bottom:28px; z-index:30; width:350px; padding:20px 22px; border-radius:18px; background:var(--card); box-shadow:0 30px 60px -20px #000a;
+  transform:translateY(150%) rotate(3deg); transition:transform .9s cubic-bezier(.2,1.5,.4,1); }
+.gapcard:not(.in), .toast:not(.in) { visibility:hidden; transition:transform .6s, visibility 0s .6s; }
+.gapcard.in { transform:none; }
+.gapcard h3 { margin:6px 0; font:400 30px/1 "Instrument Serif"; } .gapcard h3 i { color:var(--pop); }
+.gapcard p { margin:0 0 12px; color:var(--soft); font-size:13px; }
+.toast { position:fixed; left:50%; bottom:24px; z-index:40; transform:translate(-50%, 160%); padding:11px 16px; border-radius:14px; background:var(--ink); color:var(--card); font-size:13px; display:flex; gap:12px; align-items:center; transition:transform .6s cubic-bezier(.2,1.4,.4,1); box-shadow:0 20px 40px -20px #000a; }
+.toast.in { transform:translate(-50%, 0); }
+.toast button { background:none; border:0; color:var(--pop); font-weight:600; cursor:pointer; }
+.scrim { position:fixed; inset:0; z-index:35; background:#0005; display:grid; place-items:center; animation:fade .3s; }
+.dlg { width:min(480px, 92vw); padding:26px; border-radius:20px; background:var(--card); box-shadow:0 40px 80px -30px #000; animation:viewin .45s cubic-bezier(.2,1.4,.4,1); }
+.dlg h2 { margin:0 0 6px; font:400 32px "Instrument Serif"; }
+#beam { position:fixed; inset:0; pointer-events:none; z-index:25; width:100vw; height:100vh; }
+#beam path { fill:none; stroke:var(--pop); stroke-width:2; stroke-linecap:round; }
+.legal { position:fixed; left:18px; bottom:10px; z-index:2; }
+
+@keyframes pulse { 0%,100% { box-shadow:0 0 0 0 color-mix(in srgb, var(--pop) 45%, transparent); } 50% { box-shadow:0 0 0 7px transparent; } }
+@keyframes halo { from { opacity:.9; transform:scale(1); } to { opacity:0; transform:scale(2.3); } }
+@keyframes march { to { stroke-dashoffset:-14; } }
+@keyframes boing { 0% { transform:scale(.6); } }
+@keyframes shake { 25% { transform:translateX(-5px); } 75% { transform:translateX(5px); } }
+@keyframes blink { 50% { opacity:.25; } }
+@keyframes fade { from { opacity:0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<canvas id="field" aria-hidden="true"></canvas>
+<canvas id="engrave" aria-hidden="true"></canvas>
+<div id="orbs" aria-hidden="true"><i></i><i></i><i></i></div>
+<svg id="beam" aria-hidden="true"><path d=""/></svg>
+<div id="app"></div>
+<canvas id="fx" aria-hidden="true"></canvas><div class="skiphint">click to skip</div>
+<aside class="gapcard" id="gapcard" aria-live="polite"></aside>
+<div class="toast" id="toast" role="status"></div>
+<div id="modal"></div>
+<div class="legal mono">Mockup · fake data · labels show what the backend does today</div>
+
+<script>
+/* =====================================================================
+   Content: the real Calculus I seed (pages, concepts, problem), faked.
+   ===================================================================== */
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = s => document.querySelector(s);
+const wait = ms => new Promise(r => setTimeout(r, reduced ? 0 : ms));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+
+const PAGES = {
+  1:["Calculus I · course notes","These notes cover functions, limits and differentiation for MATH101."],
+  2:["Functions","A function assigns each input exactly one output."],
+  3:["Limits","The limit of f(x) as x approaches a is the value f(x) gets close to."],
+  4:["Continuity","f is continuous at a when the limit equals f(a)."],
+  5:["The derivative","The derivative is the limit of the difference quotient.", "f'(x) = lim (f(x+h) − f(x)) / h"],
+  6:["Derivative notation","We write the derivative as f′(x) or dy/dx. Formally <span class='flag'>f′(x) = lim h→0 f(x+h) − f(x) ― h</span>.", null, true],
+  7:["The sum rule","The derivative of a sum is the sum of the derivatives."],
+  8:["The power rule","For any real n, <mark>the derivative of x^n is n·x^(n−1)</mark>.", "d/dx xⁿ = n·xⁿ⁻¹"],
+  9:["The product rule","(fg)′ = f′g + fg′."],
+  10:["The quotient rule","(f/g)′ = (f′g − fg′) / g²."],
+  11:["Composite functions","A composite <mark>f(g(x)) applies g first, then f</mark>.", "(f ∘ g)(x) = f(g(x))"],
+  12:["Exponential derivatives","The derivative of eˣ is eˣ."],
+  13:["Logarithm derivatives","<mark>In these notes, log(x) and ln(x) both mean the natural logarithm</mark>, the base-e logarithm.", "d/dx ln x = 1/x"],
+  14:["The chain rule","The chain rule differentiates a composite function. The rule is: <mark>d/dx [f(g(x))] = f′(g(x)) · g′(x)</mark>. In words: differentiate the outer function, keep the inner one, multiply by the inner derivative.", "d/dx f(g(x)) = f′(g(x)) · g′(x)"],
+  15:["Chain rule · worked example","For y = (3x + 1)², the outer is u², the inner is 3x + 1, so y′ = 2(3x + 1) · 3 = 6(3x + 1)."],
+  16:["Implicit differentiation","Differentiate both sides, treating y as a function of x."],
+  17:["Related rates","Differentiate a relation with respect to time."],
+  18:["Review problems","Try each problem before checking the answers."],
+  19:["Leibniz notation","For y = f(u) with u = g(x), <mark>dy/dx = dy/du · du/dx</mark>.", "dy/dx = dy/du · du/dx", false, true],
+  20:["Logarithms in Source B","<mark>This source writes log(x) for the base-10 logarithm, so log(10) = 1.</mark>", null, false, true],
+};
+const C = {
+  fn:{ n:"Functions", l:0, r:0, p:2 }, lim:{ n:"Limits", l:1, r:-1, p:3 }, cont:{ n:"Continuity", l:2, r:-1.6, p:4 }, comp:{ n:"Composite functions", l:1, r:1, p:11 },
+  def:{ n:"Derivative definition", l:2, r:-.3, p:5 }, pow:{ n:"Power rule", l:3, r:-1, p:8 }, sum:{ n:"Sum rule", l:3, r:.2, p:7 }, prod:{ n:"Product rule", l:4, r:-1.6, p:9 },
+  quot:{ n:"Quotient rule", l:5, r:-1.6, p:10 }, chain:{ n:"Chain rule", l:4, r:.7, p:14 }, impl:{ n:"Implicit differentiation", l:5, r:.6, p:16 }, exp:{ n:"Exponential derivatives", l:5, r:1.8, p:12 }, log:{ n:"Logarithm derivatives", l:6, r:1.2, p:13 },
+};
+const E = [["fn","lim"],["fn","comp"],["lim","cont"],["lim","def"],["def","pow"],["def","sum"],["pow","prod"],["sum","prod"],["prod","quot"],["pow","chain"],["comp","chain"],["chain","impl"],["chain","exp"],["exp","log"],["impl","log"]];
+const CTEX = { chain:"\\frac{d}{dx}f(g(x)) = f'(g(x))\\cdot g'(x)", pow:"\\frac{d}{dx}x^n = n\\,x^{n-1}", comp:"(f\\circ g)(x) = f(g(x))", log:"\\frac{d}{dx}\\ln x = \\frac{1}{x}", def:"f'(x)=\\lim_{h\\to0}\\frac{f(x+h)-f(x)}{h}" };
+const BODY = { chain:"Differentiate the outer function, keep the inner one, multiply by the inner derivative.", pow:"For any real n, the derivative of xⁿ is n·xⁿ⁻¹.", comp:"A composite f(g(x)) applies g first, then f.", log:"In these notes log means ln; Source B disagrees." };
+const FAMILY = { pow:1, comp:2, chain:3 };   // background curve shape per concept
+
+const STEPS = [
+  { c:"comp", q:"If f(u) = u² and g(x) = 3x + 1, what is the inner function g(x)?", ok:["3x+1"], demo:"3x+1" },
+  { c:"pow",  q:"What is d/dx (3x + 1)?", ok:["3"], demo:"3" },
+  { c:"chain",q:"Now differentiate y = (3x + 1)².", ok:["6(3x+1)","18x+6","6*(3x+1)","6(1+3x)"], demo:"2(3x+1)" },
+];
+const ROOT_OK = ["6(3x+1)","18x+6","6*(3x+1)","6(1+3x)","(18x+6)"];
+
+/* =====================================================================
+   State
+   ===================================================================== */
+const S = {
+  view:"signin", user:null, bg:"engrave",
+  courses:[
+    { id:"calc", title:"Calculus I", code:"MATH101-CALC1", state:"ready", glyph:"∫", pages:20, flagged:0 },
+  ],
+  cid:null, tabs:[], cur:0, chat:[], gaps:[], trace:null, mapSel:null, mapHL:null, pdfFocus:null, upload:null,
+};
+const course = () => S.courses.find(c => c.id === S.cid);
+
+/* =====================================================================
+   Rendering
+   ===================================================================== */
+function render() {
+  const app = $("#app");
+  if (S.view === "signin") app.innerHTML = vSignin();
+  else app.innerHTML = vHeader() + (S.view === "library" ? vLibrary() : vNotebook());
+  // The entrance animation plays only when the screen changes, not on every re-render.
+  const key = S.view + (S.cid || "");
+  if (key === lastView) app.querySelector(".view")?.style.setProperty("animation", "none");
+  else stagger(app, ".tree .ti, .tree h4, .grid > *, .hero > *, .login > *, .sugg button");
+  lastView = key;
+  if (S.view === "notebook") { renderCenter(); renderChat(true); }
+  wire();
+}
+let lastView = "", lastCenter = "";
+function vHeader() {
+  const c = course();
+  return `<header class="top glass">
+    <button class="brand" data-a="library" aria-label="Library">Mind<i>ster</i></button>
+    <nav class="crumbs mono"><button data-a="library">Library</button>${S.view === "notebook" ? ` / <span style="color:var(--ink)">${esc(c.title)}</span> <span class="tag ${c.state === "ready" ? "working" : "replay"}">${c.state === "ready" ? "source v1 ready" : c.state === "flagged" ? "needs formula review" : "no sources"}</span>` : ""}</nav>
+    <div class="themes" role="group" aria-label="Theme">${[["paper","Graph paper"],["chalk","Chalk"],["signal","Signal"]].map(([t, l]) => `<button data-theme-btn="${t}" aria-pressed="${document.documentElement.dataset.theme === t}">${l}</button>`).join("")}</div>
+    <div class="themes" role="group" aria-label="Background">${[["engrave","Stars"],["curve","Curve"]].map(([b, l]) => `<button data-bg-btn="${b}" aria-pressed="${S.bg === b}">${l}</button>`).join("")}</div>
+    <button class="avatar" data-a="signout" title="Sign out (${esc(S.user || "")})">${(S.user || "A")[0].toUpperCase()}</button>
+  </header>`;
+}
+function vSignin() {
+  return `<div class="view signin">
+    <div class="hero">
+      <div class="mono up" style="margin-bottom:14px">STACK 2026 · Choco Munchacho</div>
+      <h1>Study from <i>your</i> notes.<br>Find the step you're <i>missing</i>.</h1>
+      <p>Mindster answers from the PDFs you upload and cites the exact page. When an answer goes wrong, it checks the ideas underneath, up to three short questions, and saves what it finds.</p>
+    </div>
+    <form class="login glass" data-form="login">
+      <h2>Sign in</h2><div class="muted" style="font-size:13px">Your courses stay private to your account.</div>
+      <label for="em">Email</label><input class="inp" id="em" type="email" placeholder="you@student.ac.id" autocomplete="off">
+      <label for="pw">Password</label><input class="inp" id="pw" type="password" placeholder="••••••••">
+      <button class="btn" style="width:100%; margin-top:16px; padding:11px">Sign in</button>
+      <div class="or">or try the demo</div>
+      <div class="demos"><button type="button" class="btn ghost" data-a="demo" data-v="Student A">Demo · Student A</button><button type="button" class="btn ghost" data-a="demo" data-v="Student B">Demo · Student B</button></div>
+      <div class="mono" style="margin-top:12px">Demo accounts come with the Calculus I pack already loaded.</div>
+    </form>
+  </div>`;
+}
+function cover(seed) {
+  let s = seed * 9301 + 49297, rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  const pts = Array.from({ length:9 }, () => [20 + rnd() * 260, 14 + rnd() * 92]);
+  const lines = pts.flatMap((p, i) => pts.slice(i + 1).filter(() => rnd() < .22).map(q => `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#ffffff55"/>`));
+  return `<svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice"><defs><pattern id="ht${seed}" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.1" fill="#ffffff18"/></pattern></defs><rect width="300" height="120" fill="url(#ht${seed})"/>${lines.join("")}${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${i === 3 ? 5 : 3}" fill="${i === 3 ? "var(--pop)" : "#ffffffcc"}"/>`).join("")}</svg>`;
+}
+function vLibrary() {
+  return `<div class="view library">
+    <div class="mono up">Signed in as ${esc(S.user)}</div>
+    <h1>Your <i class="serif">courses</i></h1>
+    <p class="muted" style="max-width:560px; margin:0">One course per subject. Upload its PDFs, ask questions answered only from them, and test what an answer rests on.</p>
+    <div class="libbar"><button class="btn" data-a="newcourse">+ New course</button><span class="sp" style="flex:1"></span><span class="mono">${S.courses.length} course${S.courses.length > 1 ? "s" : ""}</span></div>
+    <div class="grid">
+      ${S.courses.map((c, i) => `<button class="course" data-a="open" data-v="${c.id}">
+        <div class="cover">${cover(i + 3)}<span class="glyph">${c.glyph}</span></div>
+        <div class="body"><h3>${esc(c.title)}</h3><div class="mono">${esc(c.code)}</div>
+          <div class="meter"><i style="width:${c.state === "ready" ? 34 + S.gaps.length * 8 : 0}%"></i></div>
+          <div class="row" style="flex-wrap:wrap">${c.state === "ready" ? `<span class="tag working">${c.pages} pages</span>` : c.state === "flagged" ? `<span class="tag replay">formula review</span>` : `<span class="tag planned">no sources yet</span>`}${S.gaps.filter(g => g.status !== "remediated" && g.cid === c.id).length ? `<span class="tag pop">${S.gaps.filter(g => g.cid === c.id).length} gap saved</span>` : ""}</div>
+        </div></button>`).join("")}
+      <button class="course new" data-a="newcourse"><div><div class="plus">+</div><b>New course</b><div class="muted" style="font-size:12px">Start empty, then upload up to 3 PDFs</div></div></button>
+      <div class="course planned"><div class="cover" style="background:color-mix(in srgb, var(--ink) 40%, var(--bg))">${cover(11)}<span class="glyph">⇄</span></div>
+        <div class="body"><h3>Connect your LMS <span class="tag planned">Planned</span></h3><div class="muted" style="font-size:12.5px; margin-top:6px">Courses and new slides would sync in from your campus LMS every hour. Today you upload PDFs yourself.</div></div></div>
+    </div></div>`;
+}
+function vNotebook() {
+  const c = course();
+  const gapCount = S.gaps.filter(g => g.cid === c.id && g.status !== "remediated" && g.status !== "rejected").length;
+  return `<div class="view nb">
+    <aside class="pane glass" aria-label="Course contents"><div class="tree">
+      <button class="ti ${S.tabs[S.cur]?.t === "overview" ? "on" : ""}" data-a="tab" data-v="overview"><span class="ic">⌂</span>Course home</button>
+      <h4>Sources <span class="tag working">Working</span></h4>
+      ${c.state === "empty" ? `<div class="mono" style="padding:4px 10px">No PDFs yet.</div>` : `<button class="ti" data-a="tab" data-v="pdf"><span class="ic">▤</span>calculus_i_notes.pdf<span class="r mono">${c.pages}p</span></button>`}
+      ${c.state === "flagged" ? `<button class="ti" data-a="tab" data-v="review"><span class="ic" style="color:var(--warn)">⚠</span>Formula review<span class="r count">${c.flagged}</span></button>` : ""}
+      <h4>Concepts <span class="mono">${c.state === "empty" ? 0 : 13}</span></h4>
+      ${c.state === "empty" ? "" : Object.entries(C).map(([k, v]) => `<button class="ti" data-a="concept" data-v="${k}"><span class="dot ${S.gaps.some(g => g.c === k && g.cid === c.id && g.status !== "rejected" && g.status !== "remediated") ? "gap" : S.trace?.passed?.includes(k) ? "pass" : ""}"></span>${v.n}</button>`).join("")}
+      <h4>Study</h4>
+      <button class="ti" data-a="tab" data-v="map" ${c.state === "empty" ? "disabled" : ""}><span class="ic">✳</span>Prerequisite map</button>
+      <button class="ti" data-a="tab" data-v="trace" ${c.state === "empty" ? "disabled" : ""}><span class="ic">◎</span>Test my understanding</button>
+      <button class="ti" data-a="tab" data-v="gaps"><span class="ic">◐</span>Saved gaps${gapCount ? `<span class="r count">${gapCount}</span>` : ""}</button>
+      <h4>Later <span class="tag planned">Planned</span></h4>
+      <button class="ti" data-a="tab" data-v="planned-pack"><span class="ic">✦</span><span class="muted">Study packs</span></button>
+      <button class="ti" data-a="tab" data-v="planned-lms"><span class="ic">⇄</span><span class="muted">LMS sync</span></button>
+    </div></aside>
+    <section class="pane glass" aria-label="Workspace">
+      <div class="tabs" id="tabs"></div>
+      <div class="center" id="center"></div>
+    </section>
+    <aside class="pane glass" aria-label="Ask">
+      <div class="askhead"><b>Ask</b><span class="tag working">Working</span></div>
+      <div class="reading">${c.state === "empty" ? "Upload a PDF first. Answers come only from your course material." : "Every answer searches all <b>20 pages</b> of this course and cites the page it used. If the pages don't support an answer, it says so."}</div>
+      <div class="chat" id="chat"></div>
+      <form class="askform" data-form="ask"><input class="inp" id="q" placeholder="${c.state === "empty" ? "Upload a PDF to start asking" : "Ask about your course material…"}" ${c.state === "empty" ? "disabled" : ""} aria-label="Question"><button class="btn" ${c.state === "empty" ? "disabled" : ""}>Ask</button></form>
+    </aside>
+  </div>`;
+}
+
+const TABNAMES = { overview:"Course home", pdf:"calculus_i_notes.pdf", map:"Prerequisite map", trace:"Test my understanding", gaps:"Saved gaps", review:"Formula review", "planned-pack":"Study packs", "planned-lms":"LMS sync" };
+function openTab(t) {
+  let i = S.tabs.findIndex(x => x.t === t);
+  if (i < 0) { S.tabs.push({ t }); i = S.tabs.length - 1; }
+  S.cur = i; renderTabs(); renderCenter(); markTree();
+}
+function markTree() { document.querySelectorAll(".tree .ti[data-a=tab]").forEach(b => b.classList.toggle("on", b.dataset.v === S.tabs[S.cur]?.t)); }
+function renderTabs() {
+  $("#tabs").innerHTML = S.tabs.map((x, i) => `<button class="tab ${i === S.cur ? "on" : ""}" data-a="tabsel" data-v="${i}">${TABNAMES[x.t]}${S.tabs.length > 1 ? `<span class="x" data-a="tabclose" data-v="${i}" aria-label="Close">×</span>` : ""}</button>`).join("");
+}
+function renderCenter() {
+  renderTabs();
+  const t = S.tabs[S.cur].t, el = $("#center");
+  el.innerHTML = { overview:vOverview, pdf:vPdf, map:vMap, trace:vTrace, gaps:vGaps, review:vReview, "planned-pack":vPlannedPack, "planned-lms":vPlannedLms }[t]();
+  const ckey = S.cid + t;
+  if (ckey === lastCenter) el.querySelector(".doc")?.style.setProperty("animation", "none");
+  else stagger(el, ".doc > *, .chips .chip, .table tr, .cards3 > *, .gaprow");
+  lastCenter = ckey;
+  if (t === "map") drawMap();
+  if (t === "pdf" && S.pdfFocus) { const n = S.pdfFocus; S.pdfFocus = null; requestAnimationFrame(() => focusPage(n)); }
+  tex(el); wire();
+}
+
+/* ---------- Center: overview ---------- */
+function vOverview() {
+  const c = course(), up = S.upload;
+  const stages = [["Checking the file","PDF header, size, page count"],["Reading 20 pages","text per page, scanned-page check"],["Splitting into passages","per page, never across pages"],["Indexing for search","keyword index + embeddings"],["Checking formulas","flags pages where symbols broke"]];
+  return `<div class="doc">
+    <div class="crumb">Library / ${esc(c.title)}</div>
+    <h1>${esc(c.title)}</h1><div class="mono">${esc(c.code)} · ${c.state === "empty" ? "no sources yet" : "1 source · 20 pages · 13 concepts"}</div>
+    ${c.state === "empty" || up ? `
+    <div class="drop" id="drop">
+      <div class="big">⇪</div>
+      <div style="flex:1">${up ? `<b>${esc(up.name)}</b><div class="bar"><i style="width:${up.pct}%"></i></div>${stages.map((s, i) => `<div class="stage ${i < up.step ? (i === 4 && up.flag ? "warn" : "done") : i === up.step ? "run" : ""}"><span class="s">${i < up.step ? (i === 4 && up.flag ? "!" : "✓") : ""}</span><span><b style="font-weight:500">${s[0]}</b> · <span class="mono">${s[1]}</span></span></div>`).join("")}`
+        : `<b>Drop up to 3 PDFs here</b><div class="muted" style="font-size:13px">Max 60 pages and 20 MB each. Scanned PDFs are refused, since there is no text to cite.</div>`}</div>
+      ${up ? "" : `<button class="btn" data-a="upload">Choose PDF</button>`}
+    </div>` : ""}
+    ${c.state !== "empty" && !up ? `
+    <h2>Sources</h2>
+    <table class="table"><thead><tr><th>File</th><th>Pages</th><th>Formulas</th><th>Status</th></tr></thead><tbody>
+      <tr class="click" data-a="tab" data-v="pdf"><td>▤ calculus_i_notes.pdf</td><td>20</td><td>${c.flagged ? `<span class="tag replay">${c.flagged} to review</span>` : `<span class="tag working">0 flagged</span>`}</td><td>${c.state === "ready" ? `<span class="tag working">Ready</span>` : `<span class="tag replay">Needs review</span>`}</td></tr>
+    </tbody></table>
+    <div class="row" style="margin-top:12px"><button class="btn ghost sm" data-a="upload">+ Add a PDF</button><span class="mono">2 more allowed</span></div>
+    <h2>Concepts in this course</h2>
+    <div class="chips">${Object.entries(C).map(([k, v]) => `<button class="chip ${S.gaps.some(g => g.c === k && g.cid === c.id && g.status !== "remediated" && g.status !== "rejected") ? "gap" : ""}" data-a="concept" data-v="${k}">${v.n}</button>`).join("")}</div>
+    <h2>Practice problems <span class="tag working">Working</span></h2>
+    <table class="table"><tbody>
+      <tr class="click" data-a="tab" data-v="trace"><td>Differentiate y = (3x + 1)²</td><td class="mono">Chain rule</td><td style="text-align:right"><button class="btn sm" data-a="tab" data-v="trace">Try it</button></td></tr>
+      <tr><td>Differentiate y = (2x − 1)³</td><td class="mono">Chain rule · practice</td><td style="text-align:right" class="mono">after a gap</td></tr>
+    </tbody></table>
+    <h2>Coming later</h2>
+    <div class="cards3">
+      <div class="pcard"><span class="tag planned">Planned</span><b>✦ Study pack per chapter</b><p>A summary, flashcards and a quiz built from the chapter's pages. A wrong quiz answer would save a gap, like the trace does.</p></div>
+      <div class="pcard"><span class="tag planned">Planned</span><b>⇄ LMS sync</b><p>New slides would arrive from your campus LMS every hour, instead of you uploading them.</p></div>
+      <div class="pcard"><span class="tag planned">Planned</span><b>✳ Your own concept map</b><p>Today traces use the reviewed Calculus I map. Later, maps proposed from your own PDFs, after you approve the links.</p></div>
+    </div>` : ""}
+  </div>`;
+}
+async function runUpload() {
+  const c = course();
+  S.upload = { name:"calculus_i_notes.pdf", step:0, pct:0, flag:false };
+  if (S.tabs[S.cur].t !== "overview") openTab("overview");
+  for (let i = 0; i < 5; i++) {
+    S.upload.step = i; S.upload.pct = 10 + i * 20; renderCenter(); await wait(i === 3 ? 1200 : 750);
+  }
+  S.upload.flag = true; S.upload.step = 5; S.upload.pct = 100; renderCenter(); await wait(900);
+  S.upload = null; c.state = "flagged"; c.flagged = 1;
+  render(); openTab("overview");
+  toast("20 pages read. 1 formula on page 6 looks broken, so the source waits for your check.", "Review it", () => openTab("review"));
+}
+
+/* ---------- Center: PDF ---------- */
+function vPdf() {
+  return `<div class="pdfwrap">
+    <div class="pdfbar"><b style="font-weight:500">calculus_i_notes.pdf</b><span class="mono" style="flex:1" id="pgno">20 pages</span>
+      <button class="btn ghost sm" data-a="pg" data-v="-1" aria-label="Previous page">↑</button><button class="btn ghost sm" data-a="pg" data-v="1" aria-label="Next page">↓</button></div>
+    <div class="pages" id="pages">${Object.keys(PAGES).map(n => pageHtml(+n)).join("")}</div>
+  </div>`;
+}
+function pageHtml(n, fixed) {
+  const [h, body, eq, flagged, srcB] = PAGES[n];
+  const text = fixed && n === 6 ? body.replace(/<span class='flag'>.*<\/span>/, "f′(x) = lim<sub>h→0</sub> (f(x+h) − f(x)) / h") : body;
+  return `<div class="page" id="page${n}">${srcB ? `<span class="srcb">Source B</span>` : ""}<h3>${h}</h3><p>${text}</p>${eq ? `<div class="eqp">${eq}</div>` : ""}${'<div class="ln"></div><div class="ln"></div><div class="ln s"></div>'.repeat(eq ? 3 : 4)}<span class="no">${n}</span></div>`;
+}
+function focusPage(n) {
+  const box = $("#pages"), page = $("#page" + n); if (!box || !page) return;
+  document.querySelectorAll(".page.focus").forEach(p => p.classList.remove("focus"));
+  box.scrollTo({ top:page.offsetTop - box.offsetTop - 10, behavior:reduced ? "auto" : "smooth" });
+  $("#pgno").textContent = `page ${n} of 20`;
+  setTimeout(() => page.classList.add("focus"), reduced ? 0 : 420);
+  setCurve(Object.keys(C).find(k => C[k].p === n));
+}
+
+/* ---------- Center: map ---------- */
+const X = l => 90 + l * 150, Y = r => 300 + r * 115;
+for (const k in C) { C[k].x = X(C[k].l); C[k].y = Y(C[k].r); }
+function vMap() {
+  return `<div class="mapwrap" id="mapwrap">
+    ${S.mapHL ? `<div class="maphint glass"><span>◉</span><span style="flex:1">${S.mapHL.text}</span><button class="btn ghost sm" data-a="clearhl">Clear</button></div>` : `<div class="maphint glass"><span class="tag working">Reviewed map</span><span style="flex:1" class="muted">Arrows point from an idea to what rests on it. Click a concept to study it.</span><button class="btn ghost sm" data-a="outline">Text outline</button></div>`}
+    <svg id="mapsvg" role="img" aria-label="Prerequisite map"><defs><pattern id="gapdots" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="var(--card)"/><circle cx="2.5" cy="2.5" r="1.3" fill="var(--pop)"/></pattern>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="color-mix(in srgb, var(--ink) 35%, transparent)"/></marker></defs>
+      <g id="cam"><g id="edges"></g><g id="nodes"></g><circle class="runner" id="runner" r="0"/></g></svg>
+    <div class="legend glass"><span style="--c:var(--card); --b:var(--ink)">Concept</span><span style="--c:var(--ok)">Checked</span><span style="--c:var(--pop)">Gap</span></div>
+    <aside class="cpanel glass" id="cpanel"></aside>
+  </div>`;
+}
+const cam = { x:0, y:0, z:1 }, tgt = { x:0, y:0, z:1 };
+let camLoop = false;
+function drawMap() {
+  const eg = $("#edges"), ng = $("#nodes"); if (!eg) return;
+  eg.innerHTML = E.map(([a, b]) => { const A = C[a], B = C[b], mx = (A.x + B.x) / 2;
+    return `<path class="edge" id="e-${a}-${b}" d="M${A.x + 22},${A.y} C${mx},${A.y} ${mx},${B.y} ${B.x - 24},${B.y}" marker-end="url(#arr)"/>`; }).join("");
+  ng.innerHTML = Object.entries(C).map(([k, v]) => `<g class="node" id="n-${k}" data-a="mapnode" data-v="${k}" tabindex="0" role="button" aria-label="${v.n}">
+    <circle class="halo" cx="${v.x}" cy="${v.y}" r="20"/><circle class="c" cx="${v.x}" cy="${v.y}" r="20"/>
+    <text class="ab" x="${v.x}" y="${v.y + 3.5}">${v.n.split(" ").map(w => w[0]).join("").toUpperCase().slice(0, 3)}</text><text x="${v.x}" y="${v.y + 38}">${v.n}</text></g>`).join("");
+  paintMap(); frameAll(true);
+  if (!camLoop) { camLoop = true; (function loop() { const s = reduced ? 1 : .1; for (const a of ["x","y","z"]) cam[a] += (tgt[a] - cam[a]) * s;
+    const g = $("#cam"); if (g) g.setAttribute("transform", `translate(${cam.x},${cam.y}) scale(${cam.z})`); requestAnimationFrame(loop); })(); }
+  if (S.mapSel) openConcept(S.mapSel, true);
+}
+function paintMap() {
+  const cid = S.cid, gapSet = new Set(S.gaps.filter(g => g.cid === cid && g.status !== "rejected" && g.status !== "remediated").map(g => g.c));
+  if (S.trace?.gap) gapSet.add(S.trace.gap);
+  document.querySelectorAll(".node").forEach(n => { const k = n.dataset.v;
+    n.classList.toggle("gap", gapSet.has(k)); n.classList.toggle("pass", !gapSet.has(k) && !!S.trace?.passed?.includes(k));
+    n.classList.toggle("hl", !!S.mapHL?.nodes.includes(k)); n.classList.toggle("on", S.mapSel === k); });
+  const set = S.mapHL ? new Set(S.mapHL.nodes) : S.mapSel ? ancestors(S.mapSel) : null;
+  document.querySelectorAll(".node").forEach(n => n.classList.toggle("dim", !!set && !set.has(n.dataset.v)));
+  document.querySelectorAll(".edge").forEach(e => { const [, a, b] = e.id.split("-"); e.classList.toggle("dim", !!set && !(set.has(a) && set.has(b))); e.classList.toggle("hl", !!S.mapHL && set.has(a) && set.has(b)); });
+}
+const ancestors = k => { const s = new Set([k]), st = [k]; while (st.length) { const c = st.pop(); for (const [a, b] of E) if (b === c && !s.has(a)) { s.add(a); st.push(a); } } return s; };
+function frameAll(snap) { const w = $("#mapwrap"); if (!w) return; const W = w.clientWidth, H = w.clientHeight, z = Math.min(W / 1060, (H - 80) / 600, 1.3);
+  tgt.z = z; tgt.x = (W - 1000 * z) / 2 - 10 * z; tgt.y = (H - 560 * z) / 2 + 30 - 20 * z; if (snap) Object.assign(cam, tgt, { z:z * .85 }); }
+function frameOn(k, z = 1.45) { const w = $("#mapwrap"); if (!w) return; tgt.z = z; tgt.x = (w.clientWidth - 340) / 2 - C[k].x * z; tgt.y = w.clientHeight / 2 - C[k].y * z; }
+function openConcept(k, keep) {
+  S.mapSel = k; S.mapHL = null; paintMap(); frameOn(k); setCurve(k);
+  const v = C[k], prereq = E.filter(([, b]) => b === k).map(([a]) => a), next = E.filter(([a]) => a === k).map(([, b]) => b);
+  const gap = S.gaps.find(g => g.c === k && g.cid === S.cid && g.status !== "rejected");
+  $("#cpanel").innerHTML = `<button class="btn ghost sm" data-a="closeconcept" style="float:right">Close</button>
+    <div class="mono up">Concept · depth ${v.l}</div><h2>${v.n.replace(/(\w+)$/, "<i>$1</i>")}</h2>
+    ${gap ? `<div class="note"><b>Saved gap.</b> ${gap.status === "confirmed_by_student" ? "You confirmed it." : "Tentative."} Practice ${gap.pass}/3.</div>` : ""}
+    <p class="muted">${BODY[k] || "Notes for this concept come from page " + v.p + " of your PDF."}</p>
+    ${CTEX[k] ? `<div class="eqbox" data-tex="${esc(CTEX[k])}"></div>` : ""}
+    <div><button class="cite" data-a="cite" data-v="${v.p}"><b>p${v.p}</b>open the page</button></div>
+    <h2 style="font:500 11px 'JetBrains Mono'; text-transform:uppercase; letter-spacing:.12em; color:var(--soft); margin:20px 0 6px">Rests on</h2>
+    ${prereq.length ? prereq.map(a => `<button class="ti" data-a="mapnode" data-v="${a}"><span class="dot ${S.trace?.passed?.includes(a) ? "pass" : ""}"></span>${C[a].n}</button>`).join("") : `<div class="mono">Nothing, it's a starting point.</div>`}
+    <h2 style="font:500 11px 'JetBrains Mono'; text-transform:uppercase; letter-spacing:.12em; color:var(--soft); margin:16px 0 6px">Leads to</h2>
+    ${next.map(b => `<button class="ti" data-a="mapnode" data-v="${b}"><span class="dot"></span>${C[b].n}</button>`).join("") || `<div class="mono">The end of this map.</div>`}
+    ${k === "chain" ? `<button class="btn" style="width:100%; margin-top:18px" data-a="tab" data-v="trace">Test my understanding →</button>` : ""}`;
+  $("#cpanel").classList.remove("in"); void $("#cpanel").offsetWidth; $("#cpanel").classList.add("in");
+  tex($("#cpanel")); wire();
+}
+async function runEdge(path) {
+  const r = $("#runner"); if (!r || !path) return;
+  const len = path.getTotalLength(), t0 = performance.now(), dur = reduced ? 1 : 900;
+  path.classList.add("walk"); r.setAttribute("r", 6);
+  await new Promise(done => (function step(now) { const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+    const p = path.getPointAtLength(e * len); r.setAttribute("cx", p.x); r.setAttribute("cy", p.y); t < 1 ? requestAnimationFrame(step) : done(); })(t0));
+  r.setAttribute("r", 0);
+}
+
+/* ---------- Center: trace ---------- */
+function vTrace() {
+  const T = S.trace;
+  const head = `<div class="doc"><div class="crumb">${esc(course().title)} / Test my understanding <span class="tag working">Working</span></div>
+    <h1>Test my <i>understanding</i></h1><div class="muted">Answer the problem. If it's wrong, Mindster checks up to three ideas it rests on, simplest first, to find where it broke.</div>
+    <div class="problem"><div class="mono up">Problem · chain rule</div><div class="eqbox" data-tex="\\text{Differentiate } y = (3x+1)^2"></div>`;
+  if (!T) return head + `<form class="row" data-form="root"><input class="inp" id="root" placeholder="Your answer, e.g. 6(3x+1)" autocomplete="off" aria-label="Your answer"><button class="btn">Check</button><button type="button" class="btn ghost" data-a="demoroot">Use a wrong answer</button></form>
+    <div class="mono" style="margin-top:10px">Write it in x. 6(3x+1), 18x+6 and 6*(3x+1) all count as the same answer.</div>
+    ${S.rootMsg ? `<div class="note" style="margin-top:14px">${S.rootMsg}</div>` : ""}</div></div>`;
+  const nodes = STEPS.map((s, i) => `${i ? `<div class="plink ${T.passed.length >= i ? "done" : ""}"><i></i></div>` : ""}<div class="pnode ${T.passed.includes(s.c) ? "pass" : T.gap === s.c ? "gap" : T.step === i && !T.done ? "now" : ""}">${T.passed.includes(s.c) ? "✓" : T.gap === s.c ? "!" : i + 1}<span>${C[s.c].n}</span></div>`).join("");
+  const s = STEPS[T.step];
+  return head + `<div class="mono">Your answer: <b style="color:var(--pop)">${esc(T.root)}</b> · not equivalent to 6(3x+1)</div></div>
+    <div class="path">${nodes}</div>
+    ${T.done ? `<div class="checkbox"><span class="tag pop">Candidate gap</span><h2 class="serif" style="font-family:'Instrument Serif',serif; font-weight:400; font-size:30px; margin:8px 0 4px; color:var(--ink); text-transform:none; letter-spacing:0">Chain <i>rule</i></h2>
+        <div class="note">Both checks before it passed, and ${esc(T.lastAnswer)} matches a known misconception for Chain rule: the inner derivative (×3) was dropped. This suggests, but does not prove, a gap there.</div>
+        <div class="row" style="margin-top:14px; flex-wrap:wrap"><button class="btn" data-a="savegap" ${S.gaps.some(g => g.trace === T.id) ? "disabled" : ""}>${S.gaps.some(g => g.trace === T.id) ? "Gap saved ✓" : "Save gap"}</button><button class="btn ghost" data-a="cite" data-v="14">Evidence: page 14</button><button class="btn ghost" data-a="showtrace">See it on the map</button><button class="btn ghost" data-a="resettrace">Start over</button></div>
+        <div class="mono" style="margin-top:12px">Practice next: differentiate y = (2x − 1)³</div></div>`
+      : `<div class="checkbox" id="checkbox"><div class="mono up">Check ${T.step + 1} of 3 · ${C[s.c].n}${T.attempt === 2 ? " · second try" : ""}</div>
+        <p style="font-size:16px; margin:8px 0 14px">${s.q}</p>
+        <form class="row" data-form="step"><input class="inp" id="stepin" autocomplete="off" aria-label="Your answer"><button class="btn">Check</button><button type="button" class="btn ghost" data-a="demostep">Play demo</button></form></div>`}
+    ${T.history.length ? `<div class="hist">${T.history.map(h => `<div><span class="mono" style="min-width:150px">${C[h.c].n}</span><span style="font-family:JetBrains Mono">${esc(h.a)}</span><span class="tag ${h.g === "pass" ? "working" : "pop"}" style="margin-left:auto">${h.g}</span></div>`).join("")}</div>` : ""}
+  </div>`;
+}
+const norm = s => s.replace(/\s|\*/g, "").replace(/\(1\+3x\)/, "(3x+1)");
+function submitRoot(v) {
+  v = v.trim(); if (!v) return;
+  if (ROOT_OK.map(norm).includes(norm(v))) { S.rootMsg = "<b>Correct.</b> 6(3x+1) is right: the outer derivative 2(3x+1) times the inner derivative 3."; renderCenter(); return; }
+  if (!/^[0-9x+\-*/^().\s]+$/i.test(v)) { S.rootMsg = "I could not read that answer. Write it as a single expression in x, e.g. 6(3x+1)."; renderCenter(); return; }
+  S.rootMsg = null;
+  S.trace = { id:"tr" + Date.now(), root:v, step:0, attempt:1, passed:[], history:[], done:false, gap:null };
+  renderCenter(); setCurve(STEPS[0].c); renderTreeDots();
+}
+async function submitStep(v) {
+  const T = S.trace, s = STEPS[T.step]; v = v.trim(); if (!v) return;
+  const ok = s.ok.map(norm).includes(norm(v));
+  T.history.push({ c:s.c, a:v, g:ok ? "pass" : "fail" });
+  if (ok) { T.passed.push(s.c); T.step++; T.attempt = 1; renderCenter(); if (T.step < 3) setCurve(STEPS[T.step].c); renderTreeDots(); return; }
+  if (T.step < 2 && T.attempt === 1) { T.attempt = 2; T.history[T.history.length - 1].g = "retry"; renderCenter(); $("#stepin")?.classList.add("shake"); return; }
+  T.done = true; T.gap = s.c; T.lastAnswer = v; renderCenter(); renderTreeDots();
+  await wait(400); showGapCard();
+}
+function showGapCard() {
+  engrave.burst(.9);
+  $("#gapcard").innerHTML = `<span class="tag pop">Candidate gap</span><h3>Chain <i>rule</i></h3>
+    <p>The ×3 from the inner function went missing. This suggests, not proves, a gap. Evidence on page 14.</p>
+    <div class="row"><button class="btn" data-a="savegap">Save gap</button><button class="btn ghost" data-a="showtrace">On the map</button><button class="btn ghost" data-a="closegap">Not now</button></div>`;
+  $("#gapcard").classList.add("in"); wire();
+}
+function renderTreeDots() { document.querySelectorAll(".tree .ti[data-a=concept]").forEach(b => { const k = b.dataset.v, d = b.querySelector(".dot");
+  d.className = "dot " + (S.trace?.gap === k || S.gaps.some(g => g.c === k && g.cid === S.cid && g.status !== "rejected" && g.status !== "remediated") ? "gap" : S.trace?.passed?.includes(k) ? "pass" : ""); }); }
+
+/* ---------- Center: gaps ---------- */
+const STATUS = { tentative:"Tentative", confirmed_by_student:"Confirmed by you", rejected:"Rejected", remediated:"Remediated" };
+function vGaps() {
+  const mine = S.gaps.filter(g => g.cid === S.cid), due = mine.filter(g => ["tentative","confirmed_by_student"].includes(g.status));
+  return `<div class="doc"><div class="crumb">${esc(course().title)} / Saved gaps <span class="tag working">Working</span></div>
+    <h1>Saved <i>gaps</i></h1><div class="muted">A gap is a guess with evidence, not a verdict. Confirm or reject it, then pass the practice problem three times to clear it.</div>
+    <h2>Review queue · ${due.length} due</h2>
+    ${mine.length ? mine.map(g => `<div class="gaprow"><div>
+        <div class="row"><span class="tag ${g.status === "remediated" ? "working" : g.status === "rejected" ? "planned" : "pop"}">${STATUS[g.status]}</span><span class="mono">saved ${g.when} · next review ${g.status === "remediated" || g.status === "rejected" ? "—" : g.next}</span></div>
+        <h3>${C[g.c].n}</h3><div class="muted" style="font-size:13px">From (3x+1)² → you wrote ${esc(g.answer)}. Evidence: <button class="cite" data-a="cite" data-v="14"><b>p14</b>chain rule</button></div>
+        <div class="steps3">${[0,1,2].map(i => `<i class="${i < g.pass ? "on" : ""}"></i>`).join("")}</div><div class="mono">Practice · differentiate y = (2x − 1)³ · ${g.pass}/3 passed</div></div>
+      <div style="display:flex; flex-direction:column; gap:6px; align-items:stretch; min-width:150px">
+        ${g.status === "tentative" ? `<button class="btn sm" data-a="gapset" data-v="${g.id}|confirm">Yes, that's my gap</button><button class="btn ghost sm" data-a="gapset" data-v="${g.id}|reject">No, it was a slip</button>` : ""}
+        ${["tentative","confirmed_by_student"].includes(g.status) ? `<button class="btn ghost sm" data-a="gapset" data-v="${g.id}|pass">Practice: passed</button><button class="btn ghost sm" data-a="gapset" data-v="${g.id}|fail">Practice: failed</button>` : ""}
+      </div></div>`).join("") : `<div class="pcard" style="border-style:solid"><b>No gaps saved yet.</b><p>Run "Test my understanding" on a problem. If a check finds a likely gap, you can save it here.</p><button class="btn sm" style="margin-top:10px" data-a="tab" data-v="trace">Test my understanding</button></div>`}
+  </div>`;
+}
+function gapSet(id, action) {
+  const g = S.gaps.find(x => x.id === id);
+  if (action === "confirm") { g.status = "confirmed_by_student"; toast("Confirmed. It stays in your review queue."); }
+  if (action === "reject") { g.status = "rejected"; toast("Rejected as a slip. Mindster won't bring it back.", "Undo", () => { g.status = "tentative"; renderCenter(); render2(); }); }
+  if (action === "pass") { g.pass++; g.next = ["in 3 days","in 7 days","—"][Math.min(g.pass - 1, 2)]; if (g.pass >= 3) { g.status = "remediated"; toast("Three passes. Chain rule is remediated."); confetti(); engrave.burst(1.6); } else toast(`Passed. Next review ${g.next}.`); }
+  if (action === "fail") { g.pass = 0; g.next = "tomorrow"; toast("No problem. The count resets and it comes back tomorrow."); }
+  renderCenter(); render2();
+}
+function render2() { const keep = { tabs:S.tabs, cur:S.cur }; render(); Object.assign(S, keep); renderCenter(); }
+
+/* ---------- Center: formula review ---------- */
+function vReview() {
+  const c = course();
+  if (!c.flagged) return `<div class="doc"><h1>Formula <i>review</i></h1><div class="note">Nothing to review. All formulas read cleanly.</div></div>`;
+  return `<div class="doc" style="max-width:1100px"><div class="crumb">${esc(c.title)} / Formula review <span class="tag working">Working</span></div>
+    <h1>One formula needs <i>your eyes</i></h1><div class="muted">On page 6 the fraction bar came out as a lone line, so the text no longer says what the page shows. Fix the text once and answers can cite it correctly. Nothing is sent to an AI for this.</div>
+    <div class="review">
+      <div><div class="mono up" style="margin-bottom:8px">The page as printed</div>${pageHtml(6, true).replace('class="page"', 'class="page" style="min-height:auto"')}</div>
+      <div><div class="mono up" style="margin-bottom:8px">Extracted text · <span style="color:var(--warn)">orphan fraction bar</span></div>
+        <textarea class="inp" id="fix">We write the derivative as f′(x) or dy/dx. Formally f′(x) = lim h→0 f(x+h) − f(x) ― h.</textarea>
+        <div class="row" style="margin-top:10px"><button class="btn" data-a="fixformula">Save correction</button><button class="btn ghost" data-a="autofix">Suggest a fix</button></div>
+        <div class="mono" style="margin-top:10px">Saving re-indexes this passage. The source becomes ready when no flags are left.</div></div>
+    </div></div>`;
+}
+
+/* ---------- Planned tabs ---------- */
+const vPlannedPack = () => `<div class="doc"><span class="tag planned">Planned</span><h1>Study <i>packs</i></h1><div class="muted">Not in the first build. This is how it would work.</div>
+  <div class="cards3" style="margin-top:20px">${[["Summary","Key ideas of a chapter, every line cited to a page."],["Flashcards","Flip, mark known or again."],["Quiz","A wrong pick saves a gap, the same as a failed trace check."]].map(([a, b]) => `<div class="pcard"><b>${a}</b><p>${b}</p></div>`).join("")}</div></div>`;
+const vPlannedLms = () => `<div class="doc"><span class="tag planned">Planned</span><h1>LMS <i>sync</i></h1><div class="muted">Not in the first build. Today you upload up to 3 PDFs per course yourself.</div>
+  <div class="pcard" style="margin-top:20px"><b>How it would work</b><p>Connect your campus LMS once. New slides arrive every hour, land in the right course, and go through the same formula check as an upload.</p></div></div>`;
+
+/* ---------- Ask panel ---------- */
+const ANSWERS = {
+  chain:{ status:"supported", text:["Use the **chain rule**: differentiate the outer function, keep the inner one unchanged, then multiply by the derivative of the inner function."], tex:"\\frac{d}{dx}\\,f(g(x)) = f'(g(x))\\cdot g'(x)", after:"Source B writes the same rule in Leibniz notation, dy/dx = dy/du · du/dx.", cites:[[14,"Chain rule statement"],[19,"Leibniz form"]], read:[14,11,19,15,8], hl:["comp","pow","chain"], ms:2081, rp:"0.04" },
+  power:{ status:"supported", text:["For any real n, the derivative of xⁿ is n·xⁿ⁻¹. Bring the power down and lower it by one."], tex:"\\frac{d}{dx}x^n = n\\,x^{n-1}", cites:[[8,"Power rule"]], read:[8,5,9,15,18], hl:["def","pow"], ms:1540, rp:"0.03" },
+  log:{ status:"conflicting_sources", text:["Your sources disagree. The course notes use log(x) for the natural logarithm (base e). Source B uses log(x) for base 10."], conflict:"Page 13 says log means ln (base e); page 20, from Source B, says base 10. Check which one your lecturer uses.", cites:[[13,"log = ln"],[20,"log = base 10"]], read:[13,20,12,2,17], hl:["log"], ms:1700, rp:"0.04" },
+  none:{ status:"insufficient_evidence", text:["The course material retrieved for this question does not clearly support an answer. Open the suggested page to check the source directly."], cites:[], read:[1,18,2,3,7], look:1, ms:1133, rp:"0.02" },
+};
+function pickAnswer(q) { q = q.toLowerCase();
+  if (/chain|compos|f\(g|inner|outer/.test(q)) return "chain"; if (/log|ln|base/.test(q)) return "log"; if (/power|x\^n|xⁿ/.test(q)) return "power"; return "none"; }
+function renderChat(initial) {
+  const el = $("#chat"); if (!el) return;
+  if (!S.chat.length) {
+    el.innerHTML = course().state === "empty" ? `<div class="muted" style="margin-top:14px; font-size:13px">Nothing to ask about yet.</div>` :
+      `<div style="margin-top:14px"><b class="serif" style="font-size:24px">Ask anything about <i>${esc(course().title)}</i>.</b></div>
+      <div class="sugg">${["How do I differentiate a composite function like f(g(x))?","What base does log x use in these notes?","What is the power rule?","What is the capital of France?"].map(q => `<button data-a="ask" data-v="${esc(q)}">✦ ${esc(q)}</button>`).join("")}</div>`;
+    wire(); return;
+  }
+  el.innerHTML = S.chat.map((m, i) => m.q ? `<div class="qbub">${esc(m.q)}</div>` : m.typing ? `<div class="typing" style="padding:6px 2px"><span></span><span></span><span></span><span class="mono" style="width:auto; height:auto; background:none; animation:none">reading 20 pages…</span></div>` : answerHtml(m.a, i)).join("");
+  tex(el); wire();
+  // Answers already shown stay put; only the newest one blurs in, then its sources stagger and its numbers tick.
+  const fresh = el.querySelector(".abub:not(.in)");
+  if (fresh) requestAnimationFrame(() => { fresh.classList.add("in"); S.chat.forEach(m => m.a && (m.shown = true)); stagger(fresh, ".readbox > div, .cite"); tick(fresh.querySelector(".tele")); });
+  el.scrollTop = el.scrollHeight;
+}
+function answerHtml(key, i) {
+  const a = ANSWERS[key], shown = S.chat[i]?.shown;
+  const st = { supported:["working","Supported"], conflicting_sources:["replay","Sources disagree"], insufficient_evidence:["planned","Not enough evidence"] }[a.status];
+  return `<div class="abub${shown ? " in" : ""}">
+    <div class="status"><span class="tag ${st[0]}">${st[1]}</span><span class="mono">${a.cites.length} citation${a.cites.length === 1 ? "" : "s"} checked · 0 dropped</span></div>
+    ${a.status === "conflicting_sources" ? `<div class="banner conf"><b>Two sources, two answers.</b> ${a.conflict}</div>` : ""}
+    ${a.status === "insufficient_evidence" ? `<div class="banner ins">${a.text[0]}</div><button class="btn ghost sm" data-a="cite" data-v="${a.look}">Look at page ${a.look}</button>` : a.text.map(t => `<p>${t.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")}</p>`).join("")}
+    ${a.tex ? `<div class="eqbox" data-tex="${esc(a.tex)}"></div>` : ""}
+    ${a.after ? `<p class="muted" style="font-size:13px">${a.after}</p>` : ""}
+    <div>${a.cites.map(([p, l]) => `<button class="cite" data-a="cite" data-v="${p}"><b>p${p}</b>${l}</button>`).join("")}</div>
+    <div class="readbox"><div class="mono up" style="padding-top:0">Read ${a.read.length} passages</div>${a.read.map(p => `<div><span class="pg">p${p}</span><span style="flex:1">${PAGES[p][0]}</span>${a.cites.some(c => c[0] === p) ? `<span class="tag working">cited</span>` : ""}</div>`).join("")}
+      ${a.hl ? `<button class="btn ghost sm" style="margin-top:6px" data-a="showmap" data-v="${key}">Show on the map</button>` : ""}</div>
+    ${key === "chain" ? `<button class="btn" style="margin-top:12px; width:100%" data-a="tab" data-v="trace">Test my understanding →</button>` : ""}
+    <div class="mono tele">Live · gemini-3.5-flash-lite · ${(a.ms / 1000).toFixed(1)} s · Rp ${a.rp}</div>
+  </div>`;
+}
+async function ask(q) {
+  q = q.trim(); if (!q) return;
+  S.chat.push({ q }, { typing:true }); renderChat();
+  const key = pickAnswer(q); if (ANSWERS[key].hl) setCurve(ANSWERS[key].hl.at(-1));
+  await wait(1100);
+  S.chat.pop(); S.chat.push({ a:key }); renderChat();
+}
+
+/* ---------- Citation beam ---------- */
+async function cite(btn, n) {
+  const inPdf = S.tabs[S.cur]?.t === "pdf";
+  const from = btn?.getBoundingClientRect();
+  if (!inPdf) { S.pdfFocus = null; openTab("pdf"); }
+  requestAnimationFrame(() => {
+    focusPage(n);
+    if (reduced || !from) return;
+    const b = $("#center").getBoundingClientRect(), beam = $("#beam path");
+    const x1 = from.left, y1 = from.top + from.height / 2, x2 = b.left + b.width / 2, y2 = b.top + 90;
+    beam.setAttribute("d", `M${x1},${y1} C${x1 - 160},${y1} ${x2 + 160},${y2} ${x2},${y2}`);
+    const L = beam.getTotalLength();
+    beam.animate([{ strokeDasharray:`0 ${L}`, opacity:1 }, { strokeDasharray:`${L} ${L}`, opacity:1, offset:.55 }, { strokeDasharray:`${L} ${L}`, opacity:0 }], { duration:1300, easing:"cubic-bezier(.6,0,.2,1)", fill:"forwards" });
+  });
+}
+
+/* ---------- Toast, modal, confetti ---------- */
+let toastT;
+function toast(msg, action, fn) {
+  const t = $("#toast"); t.innerHTML = `<span>${msg}</span>${action ? `<button>${action}</button>` : ""}`;
+  if (action) t.querySelector("button").onclick = () => { t.classList.remove("in"); fn(); };
+  t.classList.add("in"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("in"), 5200);
+}
+function modal(html) { document.body.classList.toggle("dof", !!html); $("#modal").innerHTML = html ? `<div class="scrim" data-a="scrim">${html}</div>` : ""; wire(); $("#modal input")?.focus(); }
+function confetti() {
+  if (reduced) return;
+  for (let i = 0; i < 40; i++) { const d = document.createElement("i");
+    d.style.cssText = `position:fixed; z-index:60; left:50%; top:40%; width:7px; height:7px; border-radius:${i % 2 ? 50 : 1}%; background:${["var(--pop)","var(--ok)","var(--ink)"][i % 3]}; pointer-events:none`;
+    document.body.appendChild(d); const a = Math.random() * 6.28, v = 120 + Math.random() * 260;
+    d.animate([{ transform:"translate(0,0) rotate(0)" }, { transform:`translate(${Math.cos(a) * v}px, ${Math.sin(a) * v + 220}px) rotate(${720 * Math.random()}deg)`, opacity:0 }], { duration:1300 + Math.random() * 500, easing:"cubic-bezier(.2,.7,.4,1)" }).onfinish = () => d.remove(); }
+}
+
+/* ---------- KaTeX with a plain-text fallback ---------- */
+function tex(root) {
+  root.querySelectorAll("[data-tex]").forEach(el => {
+    if (el.dataset.done) return; el.dataset.done = 1;
+    if (window.katex) { try { katex.render(el.dataset.tex, el, { throwOnError:false }); return; } catch {} }
+    el.innerHTML = `<span class="katex">${el.dataset.tex.replace(/\\text\{([^}]*)\}/g, "$1").replace(/\\t?frac\{([^}]*)\}\{([^}]*)\}/g, "$1/$2").replace(/\\cdot/g, "·").replace(/\\circ/g, "∘").replace(/\\lim_\{h\\to0\}/g, "lim ").replace(/\\ln/g, "ln").replace(/\^\{([^}]*)\}/g, "^$1").replace(/\\[, ]/g, " ")}</span>`;
+  });
+}
+
+/* =====================================================================
+   Events: one delegated handler for data-a, plus forms
+   ===================================================================== */
+function wire() {}
+document.addEventListener("click", e => {
+  const bb = e.target.closest("[data-bg-btn]");
+  if (bb) { S.bg = bb.dataset.bgBtn; document.body.classList.toggle("bg-engrave", S.bg === "engrave"); document.querySelectorAll("[data-bg-btn]").forEach(b => b.setAttribute("aria-pressed", b === bb)); return; }
+  const tb = e.target.closest("[data-theme-btn]");
+  if (tb) { document.documentElement.dataset.theme = tb.dataset.themeBtn; document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", b === tb)); return; }
+  const el = e.target.closest("[data-a]"); if (!el) return;
+  const a = el.dataset.a, v = el.dataset.v;
+  if (a === "scrim" && e.target !== el) return;
+  if (a === "tabclose") e.stopPropagation();
+  act(a, v, el);
+});
+document.addEventListener("keydown", e => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches(".node")) { e.preventDefault(); act("mapnode", e.target.dataset.v); }
+  if (e.key === "Escape") { modal(null); $("#gapcard").classList.remove("in"); }
+});
+document.addEventListener("submit", e => {
+  e.preventDefault(); const f = e.target.dataset.form;
+  if (f === "login") act("demo", $("#em").value || "you@student.ac.id");
+  if (f === "ask") { const q = $("#q").value; $("#q").value = ""; ask(q); }
+  if (f === "root") submitRoot($("#root").value);
+  if (f === "step") submitStep($("#stepin").value);
+  if (f === "newcourse") { const t = $("#ct").value.trim() || "Untitled course";
+    S.courses.push({ id:"c" + Date.now(), title:t, code:($("#cc").value || "NEW-101").toUpperCase(), state:"empty", glyph:t[0].toUpperCase(), pages:20, flagged:0 });
+    modal(null); render(); toast(`${esc(t)} created. Open it and upload a PDF.`); }
+});
+
+async function typeInto(input, text) { input.value = ""; for (const ch of text) { input.value += ch; await wait(85); } }
+async function act(a, v, el) {
+  switch (a) {
+    case "demo": cameraMove([0, 1], () => { S.user = v; S.view = "library"; render(); }); break;
+    case "signout": cameraMove([0, -1], () => { S.view = "signin"; S.user = null; S.cid = null; render(); }); break;
+    case "library": $("#gapcard").classList.remove("in"); if (S.view === "notebook") cameraMove([-1, 0], () => { S.view = "library"; render(); }); else { S.view = "library"; render(); } break;
+    case "newcourse": modal(`<form class="dlg" data-form="newcourse"><h2>New <i style="color:var(--pop)">course</i></h2><div class="muted" style="font-size:13px; margin-bottom:12px">You'll upload its PDFs next.</div>
+        <label class="mono">Title</label><input class="inp" id="ct" placeholder="Calculus II" style="margin:6px 0 12px"><label class="mono">Code</label><input class="inp" id="cc" placeholder="MATH102" style="margin:6px 0 16px">
+        <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-a="closemodal">Cancel</button><button class="btn">Create</button></div></form>`); break;
+    case "closemodal": case "scrim": modal(null); break;
+    case "open": cameraMove([1, 0], () => act("openNow", v)); break;
+    case "openNow": S.cid = v; S.view = "notebook"; S.tabs = [{ t:"overview" }]; S.cur = 0; S.chat = []; S.mapSel = null; S.mapHL = null; render(); setCurve(course().state === "empty" ? null : "chain"); break;
+    case "tab": if (S.tabs[S.cur]?.t !== v) await leave(); openTab(v); break;
+    case "tabsel": if (S.cur !== +v) await leave(); S.cur = +v; renderCenter(); markTree(); break;
+    case "tabclose": { const i = +v; S.tabs.splice(i, 1); if (i < S.cur) S.cur--; S.cur = Math.min(S.cur, S.tabs.length - 1); renderCenter(); markTree(); break; }
+    case "upload": runUpload(); break;
+    case "pg": { const box = $("#pages"); box.scrollBy({ top:(+v) * (box.clientHeight - 60), behavior:"smooth" }); break; }
+    case "concept": S.mapSel = v; S.mapHL = null; if (S.tabs[S.cur]?.t === "map") openConcept(v); else openTab("map"); break;
+    case "mapnode": openConcept(v); break;
+    case "closeconcept": S.mapSel = null; $("#cpanel").classList.remove("in"); paintMap(); frameAll(); break;
+    case "outline": modal(`<div class="dlg"><h2>Study <i style="color:var(--pop)">order</i></h2><div class="muted" style="font-size:13px">The map as a list, simplest first.</div><ol style="margin:12px 0 0; padding-left:20px; columns:2">${Object.keys(C).sort((x, y) => C[x].l - C[y].l).map(k => `<li><button class="ti" data-a="outlinego" data-v="${k}" style="padding:3px 4px">${C[k].n}</button></li>`).join("")}</ol></div>`); break;
+    case "outlinego": modal(null); openConcept(v); break;
+    case "clearhl": S.mapHL = null; renderCenter(); break;
+    case "showmap": { const k = v; S.mapSel = null; S.mapHL = { nodes:ANSWERS[k].hl, text:`Showing what the answer used: ${ANSWERS[k].hl.map(x => C[x].n).join(", ")}.` }; openTab("map"); break; }
+    case "ask": ask(v); break;
+    case "cite": cite(el, +v); break;
+    case "demoroot": { const i = $("#root"); await typeInto(i, "2(3x+1)"); await wait(250); submitRoot(i.value); break; }
+    case "demostep": {
+      while (S.trace && !S.trace.done) { const i = $("#stepin"); if (!i) break; await typeInto(i, STEPS[S.trace.step].demo); await wait(250); await submitStep(i.value); await wait(800); }
+      break; }
+    case "resettrace": S.trace = null; S.rootMsg = null; $("#gapcard").classList.remove("in"); renderCenter(); renderTreeDots(); break;
+    case "closegap": $("#gapcard").classList.remove("in"); break;
+    case "savegap": {
+      const T = S.trace; if (!T || S.gaps.some(g => g.trace === T.id)) break;
+      S.gaps.push({ id:"g" + Date.now(), trace:T.id, cid:S.cid, c:T.gap, answer:T.lastAnswer, status:"tentative", pass:0, when:"just now", next:"tomorrow" });
+      $("#gapcard").classList.remove("in"); render2();
+      toast("Gap saved. It's on your map and in the review queue.", "Open gaps", () => openTab("gaps")); break; }
+    case "showtrace": {
+      $("#gapcard").classList.remove("in"); S.mapSel = null; S.mapHL = { nodes:["comp","pow","chain"], text:"Your check: Composite functions ✓ → Power rule ✓ → Chain rule, where it broke." };
+      const saved = { ...S.trace }; S.trace.gap = null; openTab("map"); await wait(500);
+      await Promise.all([runEdge($("#e-comp-chain")), runEdge($("#e-pow-chain"))]);
+      S.trace.gap = saved.gap; paintMap(); frameOn("chain", 1.5); break; }
+    case "gapset": { const [id, act2] = v.split("|"); gapSet(id, act2); break; }
+    case "autofix": { const t = $("#fix"); t.value = "We write the derivative as f′(x) or dy/dx. Formally f′(x) = lim h→0 (f(x+h) − f(x)) / h."; t.classList.add("shake"); setTimeout(() => t.classList.remove("shake"), 400); toast("Suggested from the page layout. Check it before saving."); break; }
+    case "fixformula": { const c = course(); c.flagged = 0; c.state = "ready"; PAGES[6][1] = "We write the derivative as f′(x) or dy/dx. Formally f′(x) = lim h→0 (f(x+h) − f(x)) / h."; PAGES[6][3] = false;
+      S.tabs = S.tabs.filter(x => x.t !== "review"); S.cur = 0; render2(); toast("Saved. calculus_i_notes.pdf is ready, and you can ask about it now."); confetti(); break; }
+  }
+}
+
+/* =====================================================================
+   Background: ordered-dither curve field, 1 cell = 1 device pixel (WebGL)
+   ===================================================================== */
+let fromK = 0, toK = 0, mixStart = 0, curOff = .62;
+function setCurve(k) { const f = k ? (FAMILY[k] ?? 0) : 0; if (f === toK) return; fromK = toK; toK = f; mixStart = performance.now(); }
+(function field() {
+  const cv = $("#field"), gl = cv.getContext("webgl", { antialias:false }); if (!gl) return;
+  const FS = `precision highp float;
+  uniform vec2 res; uniform float t, dpr, from_, to_, mixv, mode, yoff; uniform vec3 c1, c2, c3;
+  float curve(float k, float x){
+    if (k < .5) return 0.32*sin(2.6*x + t*.35);
+    if (k < 1.5) return 0.45*x*x - .45;
+    if (k < 2.5) return 0.42*sin(2.0*x + .7*sin(1.6*x + t*.5));
+    return 0.11*pow(1.25*x + .95, 2.) - .55; }
+  float bayer(vec2 p){ int x=int(mod(p.x,4.)), y=int(mod(p.y,4.)); int i=y*4+x;
+    if(i==0)return .03;if(i==1)return .53;if(i==2)return .16;if(i==3)return .66;if(i==4)return .78;if(i==5)return .28;if(i==6)return .91;if(i==7)return .41;
+    if(i==8)return .22;if(i==9)return .72;if(i==10)return .09;if(i==11)return .59;if(i==12)return .97;if(i==13)return .47;if(i==14)return .84;return .34; }
+  void main(){
+    vec2 uv = (gl_FragCoord.xy - .5*res)/res.y*2.; float x = uv.x*1.15;
+    float y = mix(curve(from_, x), curve(to_, x), smoothstep(0.,1.,mixv)) + yoff;
+    float d = abs(uv.y - y), glow = exp(-d*d*90.)*.95 + exp(-d*9.)*.07, grid = 0.;
+    if (mode > .5 && mode < 1.5) { vec2 g = abs(fract(gl_FragCoord.xy/(26.*dpr))-.5); grid = step(.484, max(g.x,g.y))*.11; }
+    if (mode > 1.5) glow += .05*sin(gl_FragCoord.y/dpr*1.3 + t*3.);
+    float tone = clamp(glow*.85 + grid + .035*sin(uv.x*2.+t*.3), 0., 1.), th = bayer(gl_FragCoord.xy);
+    gl_FragColor = vec4(tone > th ? (tone > .62 ? c3 : c2) : c1, 1.); }`;
+  const sh = (ty, src) => { const s = gl.createShader(ty); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 p; void main(){ gl_Position = vec4(p,0.,1.); }")); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const U = n => gl.getUniformLocation(pr, n), hex = h => [1,3,5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+  const resize = () => { const d = devicePixelRatio || 1; cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); gl.viewport(0, 0, cv.width, cv.height); };
+  addEventListener("resize", () => { resize(); if ($("#mapwrap")) frameAll(); }); resize();
+  (function frame(now) {
+    const cs = getComputedStyle(document.documentElement), th = document.documentElement.dataset.theme;
+    gl.uniform2f(U("res"), cv.width, cv.height); gl.uniform1f(U("t"), reduced ? 0 : now / 1000); gl.uniform1f(U("dpr"), devicePixelRatio || 1);
+    gl.uniform1f(U("from_"), fromK); gl.uniform1f(U("to_"), toK); gl.uniform1f(U("mixv"), Math.min(1, (now - mixStart) / 1400));
+    curOff += ((S.view === "signin" ? .62 : S.view === "library" ? -1.3 : 0) - curOff) * .06; gl.uniform1f(U("yoff"), curOff);
+    gl.uniform1f(U("mode"), th === "paper" ? 1 : th === "signal" ? 2 : 0);
+    gl.uniform3fv(U("c1"), hex(cs.getPropertyValue("--bg").trim())); gl.uniform3fv(U("c2"), hex(cs.getPropertyValue("--f1").trim())); gl.uniform3fv(U("c3"), hex(cs.getPropertyValue("--f2").trim()));
+    if (S.bg !== "engrave") gl.drawArrays(gl.TRIANGLES, 0, 3); requestAnimationFrame(frame);
+  })(0);
+})();
+
+/* =====================================================================
+   Background 2: an engraved calculus plate (technique from showcase r52:
+   Sobel edge lines + Bayer-dithered hatching + a ragged hole onto a stippled
+   night sky with four-point stars). The hole is a lens that follows the
+   pointer, and bursts open at key moments.
+   ===================================================================== */
+const engrave = (() => {
+  const cv = $("#engrave"), gl = cv.getContext("webgl", { antialias:false });
+  const api = { burst() {} };
+  if (!gl) return api;
+
+  // The plate: a drafted sheet drawn once in 2D, then engraved by the shader.
+  function plate() {
+    const W = 2400, H = 1500, c = document.createElement("canvas"); c.width = W; c.height = H;
+    const x = c.getContext("2d");
+    x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
+    x.strokeStyle = "#cfcfcf"; x.lineWidth = 1;
+    for (let i = 0; i < W; i += 60) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H); x.stroke(); }
+    for (let j = 0; j < H; j += 60) { x.beginPath(); x.moveTo(0, j); x.lineTo(W, j); x.stroke(); }
+    x.strokeStyle = "#000"; x.fillStyle = "#000";
+    // axes
+    x.lineWidth = 4; x.beginPath(); x.moveTo(140, 1180); x.lineTo(1500, 1180); x.moveTo(300, 1360); x.lineTo(300, 160); x.stroke();
+    // y = (3x+1)^2 style curve with tangents
+    const f = t => 1180 - 0.0011 * (t - 300) ** 2 - 30, df = t => -0.0022 * (t - 300);
+    x.lineWidth = 7; x.beginPath(); for (let t = 300; t <= 1350; t += 5) t === 300 ? x.moveTo(t, f(t)) : x.lineTo(t, f(t)); x.stroke();
+    x.lineWidth = 3;
+    for (const t0 of [620, 900, 1150]) { const y0 = f(t0), m = df(t0);
+      x.beginPath(); x.moveTo(t0 - 260, y0 - m * 260); x.lineTo(t0 + 260, y0 + m * 260); x.stroke();
+      x.beginPath(); x.arc(t0, y0, 14, 0, 7); x.fill();
+      x.setLineDash([10, 12]); x.beginPath(); x.moveTo(t0, y0); x.lineTo(t0, 1180); x.stroke(); x.setLineDash([]); }
+    // shaded region under the curve (hatching comes from the dither)
+    x.fillStyle = "#00000030"; x.beginPath(); x.moveTo(620, 1180); for (let t = 620; t <= 900; t += 5) x.lineTo(t, f(t)); x.lineTo(900, 1180); x.fill();
+    // composition f(g(x)): nested circles
+    x.fillStyle = "#000"; x.lineWidth = 6;
+    const cx = 1880, cy = 470;
+    for (const [r, label, dy] of [[330, "f", -250], [215, "g", -140], [95, "x", 18]]) { x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke();
+      x.font = "italic 72px Georgia"; x.fillText(label, cx - 18, cy + dy); }
+    x.fillStyle = "#00000022"; x.beginPath(); x.arc(cx, cy, 215, 0, 7); x.fill();
+    // compass construction
+    x.lineWidth = 3; x.strokeStyle = "#000";
+    for (const r of [420, 470, 520]) { x.beginPath(); x.arc(1880, 1240, r, Math.PI * 1.05, Math.PI * 1.45); x.stroke(); }
+    x.beginPath(); x.moveTo(1500, 1400); x.lineTo(2260, 980); x.lineTo(2300, 1420); x.closePath(); x.stroke();
+    // the rules, set large in italic serif
+    x.fillStyle = "#000";
+    x.font = "italic 104px Georgia"; x.fillText("d/dx f(g(x)) = f′(g(x)) · g′(x)", 380, 150);
+    x.font = "italic 78px Georgia"; x.fillText("dy/dx = dy/du · du/dx", 1560, 1010);
+    x.font = "italic 64px Georgia"; x.fillText("lim  (f(x+h) − f(x)) / h", 1000, 1440); x.font = "italic 40px Georgia"; x.fillText("h→0", 1010, 1480);
+    x.font = "italic 60px Georgia"; x.fillText("y = (3x + 1)²", 900, 560);
+    x.font = "54px Georgia"; x.fillText("Fig. 14 · the chain rule", 160, 1320);
+    return c;
+  }
+
+  const FS = `precision highp float;
+  uniform sampler2D tP; uniform vec2 uRes, uHole, uCam; uniform float uT, uDpr, uR, uInk; uniform vec2 uPan; uniform vec3 uPaper, uLine; uniform vec4 uQuiet; uniform float uQs;
+  float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+  float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+    return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
+  float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 4; i++){ s += a * vn(p); p *= 2.03; a *= .5; } return s; }
+  float lum(vec2 uv){ return texture2D(tP, uv).r; }
+  float sobel(vec2 uv, vec2 px){
+    float tl = lum(uv + px*vec2(-1,-1)), tc = lum(uv + px*vec2(0,-1)), tr = lum(uv + px*vec2(1,-1));
+    float ml = lum(uv + px*vec2(-1, 0)), mr = lum(uv + px*vec2(1, 0));
+    float bl = lum(uv + px*vec2(-1, 1)), bc = lum(uv + px*vec2(0, 1)), br = lum(uv + px*vec2(1, 1));
+    return length(vec2(tr + 2.*mr + br - tl - 2.*ml - bl, bl + 2.*bc + br - tl - 2.*tc - tr)); }
+  float bayer(vec2 p){ vec2 q = mod(p, 4.); float i = q.y * 4. + q.x;
+    if(i<.5)return .03;if(i<1.5)return .53;if(i<2.5)return .16;if(i<3.5)return .66;if(i<4.5)return .78;if(i<5.5)return .28;if(i<6.5)return .91;if(i<7.5)return .41;
+    if(i<8.5)return .22;if(i<9.5)return .72;if(i<10.5)return .09;if(i<11.5)return .59;if(i<12.5)return .97;if(i<13.5)return .47;if(i<14.5)return .84;return .34; }
+  float star(vec2 d, float r){ vec2 a = abs(d);
+    return exp(-dot(d,d)/(r*r*.02)) + .55*(exp(-a.y/(r*.012)) * exp(-a.x/r) + exp(-a.x/(r*.012)) * exp(-a.y/r)); }
+  void main(){
+    vec2 uv = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uRes;
+    float asp = uRes.x / uRes.y;
+    // the plate is cover-fitted, drifts slowly, and shifts with the pointer for parallax
+    vec2 pu = (uv - .5) * vec2(asp / 1.6, 1.) * 1.18 + .5 + vec2(sin(uT * .03) * .02, cos(uT * .023) * .015) + uCam * .012;
+    float shade = 1. - lum(pu);
+    float edge = smoothstep(.25, .9, sobel(pu, vec2(1.2 / 2400., 1.2 / 1500.)));
+    // hatching: darker areas get more dither dots; dots are 1 device pixel
+    float th = bayer(floor(gl_FragCoord.xy));
+    float hatch = step(th, shade * .85) * step(.05, shade);
+    float ink = clamp(max(edge, hatch * .6), 0., 1.) * uInk;
+    // quiet zone: the plate fades away around the page's text block, so no line crosses the type
+    vec2 qz = (uv - uQuiet.xy) / uQuiet.zw;
+    ink *= 1. - uQs * (1. - smoothstep(.75, 1.15, length(qz)));
+    vec3 col = mix(uPaper, uLine, ink);
+
+    // pixel stars and nebula (the r52 night sky, without the lens): dots on a 4 px grid grow and crowd
+    // where a slow fbm cloud is dense, which draws the nebula; a sparse 3 px layer twinkles; a few
+    // four-point stars sit on top. Drawn in the theme's line colour on its background.
+    // uPan is the camera's travel in CSS px; the layers move at different rates, so the sky has depth
+    vec2 g = (gl_FragCoord.xy + vec2(uPan.x, -uPan.y) * .6 * uDpr) / (4. * uDpr);
+    vec2 gi = floor(g), gf = fract(g) - .5;
+    float cloud = smoothstep(.45, .8, fbm(gi * .045 + vec2(uT * .01, 0.)));
+    float dotR = .42 * sqrt(cloud) * step(h21(gi), .25 + .7 * cloud);
+    float dots = 1. - smoothstep(dotR - .12, dotR + .05, length(gf));
+    vec3 sky = vec3(.8, .82, .88) * dots * (.25 + .6 * cloud);
+    vec2 gc = floor((gl_FragCoord.xy + vec2(uPan.x, -uPan.y) * uDpr) / (3. * uDpr));
+    sky += vec3(1.) * step(.985 - .03 * cloud, h21(gc + 17.)) * (.5 + .5 * sin(uT * 3. + h21(gc) * 30.)) * .8;
+    for (int i = 0; i < 9; i++){ float fi = float(i);
+      vec2 sp = vec2(h21(vec2(fi, 1.3)), h21(vec2(fi, 7.1))) * vec2(asp, 1.);
+      sp.x = mod(sp.x - uPan.x * 1.4 / uRes.y * uDpr + .3, asp + .6) - .3;   // near stars pass fastest, and wrap round
+      sp.y = mod(sp.y - uPan.y * 1.4 / uRes.y * uDpr + .3, 1.6) - .3;
+      sky += vec3(.95, .97, 1.) * star(uv * vec2(asp, 1.) - sp, .03 + .05 * h21(vec2(fi, 3.))) * (.7 + .3 * sin(uT * (1. + fi * .37) + fi * 2.)); }
+    float light = clamp(dot(sky, vec3(.333)) * .8, 0., 1.);
+    light *= 1. - uQs * .7 * (1. - smoothstep(.75, 1.15, length(qz)));
+    col = mix(uPaper, uLine, light);
+    gl_FragColor = vec4(col, 1.);
+  }`;
+  const sh = (t, src) => { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(x)); return x; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 p; void main(){ gl_Position = vec4(p,0.,1.); }")); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
+  api.plate = plate(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, api.plate);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  const U = n => gl.getUniformLocation(pr, n), hex = h => [1,3,5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+  let dpr = 1;
+  const resize = () => { dpr = devicePixelRatio || 1; cv.width = Math.round(cv.clientWidth * dpr) || 1; cv.height = Math.round(cv.clientHeight * dpr) || 1; gl.viewport(0, 0, cv.width, cv.height); };
+  addEventListener("resize", resize);
+
+  // lens state: follows the pointer with lag; radius eases toward a rest size, bursts spike it
+  const hole = { x:.5, y:.45, tx:.5, ty:.45, r:0, rest:.055, burst:0 };
+  addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(); hole.tx = (e.clientX - r.left) / r.width; hole.ty = (e.clientY - r.top) / r.height; });
+  addEventListener("pointerleave", () => { hole.rest = 0; });
+  addEventListener("pointerenter", () => { hole.rest = .055; });
+  api.burst = (size = 1) => { if (!reduced) hole.burst = size; };
+
+  const t0 = performance.now(), quiet = { s:.92 };
+  (function frame(now) {
+    requestAnimationFrame(frame);
+    if (S.bg !== "engrave") return;
+    if (cv.width < 2) resize();
+    const k = reduced ? 1 : .08;
+    hole.x += (hole.tx - hole.x) * k; hole.y += (hole.ty - hole.y) * k;
+    const target = Math.max(hole.rest, hole.burst); hole.r += (target - hole.r) * (hole.burst ? .05 : .1); hole.burst *= .975; if (hole.burst < hole.rest + .01) hole.burst = 0;
+    const cs = getComputedStyle(document.documentElement);
+    gl.uniform2f(U("uRes"), cv.width, cv.height); gl.uniform1f(U("uDpr"), dpr); gl.uniform1f(U("uT"), reduced ? 0 : (now - t0) / 1000);
+    gl.uniform2f(U("uPan"), camera ? camera.x : 0, camera ? camera.y : 0); gl.uniform2f(U("uHole"), hole.x, hole.y); gl.uniform1f(U("uR"), hole.r);
+    gl.uniform2f(U("uCam"), parseFloat(cs.getPropertyValue("--mx")) || 0, parseFloat(cs.getPropertyValue("--my")) || 0);
+    gl.uniform3fv(U("uPaper"), hex(cs.getPropertyValue("--bg").trim())); gl.uniform3fv(U("uLine"), hex(cs.getPropertyValue("--f2").trim()));
+    gl.uniform1f(U("uInk"), S.view === "signin" ? .45 : S.view === "library" ? .26 : .14);
+    const qz = S.view === "signin" ? [.25, .64, .3, .33] : S.view === "library" ? [.33, .2, .4, .2] : [.5, .5, .1, .1];
+    quiet.s += ((S.view === "notebook" ? 0 : .92) - quiet.s) * .08;
+    gl.uniform4f(U("uQuiet"), ...qz); gl.uniform1f(U("uQs"), quiet.s);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  })(t0);
+  return api;
+})();
+document.body.classList.toggle("bg-engrave", S.bg === "engrave");
+
+addEventListener("load", () => document.querySelectorAll("[data-tex]").forEach(el => { delete el.dataset.done; }) || tex(document));
+/* =====================================================================
+   Transitions. Two full-screen WebGL moments, each under two seconds:
+   - burn: the page engraves itself, a spark tears a hole onto the night sky
+     (showcase r52's sequence), and the next screen shows through the hole.
+   - dive: an iris opens from the clicked course card onto a corridor of glowing
+     slabs (showcase r56's portal idea); the slabs are the course's PDF pages.
+   The screen behind is swapped halfway; a click skips to the end.
+   ===================================================================== */
+let lastDown = [.5, .5];
+addEventListener("pointerdown", e => { lastDown = [e.clientX / innerWidth, e.clientY / innerHeight]; }, true);
+async function leave() { const c = $("#center"); if (!c || reduced) return; c.classList.add("leaving"); await wait(120); c.classList.remove("leaving"); }
+
+const fx = (() => {
+  const cv = $("#fx"), gl = cv.getContext("webgl", { antialias:false, premultipliedAlpha:false, alpha:true });
+  const api = { play(_m, _o, swap) { swap(); } };
+  if (!gl) return api;
+  const FS = `precision highp float;
+  uniform sampler2D tP; uniform vec2 uRes, uO; uniform float uP, uT, uMode, uDpr; uniform vec3 uPaper, uLine, uPop, uOk;
+  float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+  float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+    return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
+  float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 4; i++){ s += a * vn(p); p *= 2.03; a *= .5; } return s; }
+  float lum(vec2 uv){ return texture2D(tP, uv).r; }
+  float sobel(vec2 uv, vec2 px){
+    float tl = lum(uv + px*vec2(-1,-1)), tc = lum(uv + px*vec2(0,-1)), tr = lum(uv + px*vec2(1,-1));
+    float ml = lum(uv + px*vec2(-1, 0)), mr = lum(uv + px*vec2(1, 0));
+    float bl = lum(uv + px*vec2(-1, 1)), bc = lum(uv + px*vec2(0, 1)), br = lum(uv + px*vec2(1, 1));
+    return length(vec2(tr + 2.*mr + br - tl - 2.*ml - bl, bl + 2.*bc + br - tl - 2.*tc - tr)); }
+  float star(vec2 d, float r){ vec2 a = abs(d);
+    return exp(-dot(d,d)/(r*r*.02)) + .55*(exp(-a.y/(r*.012)) * exp(-a.x/r) + exp(-a.x/(r*.012)) * exp(-a.y/r)); }
+  // the resting pixel star field (same rule as the background), with a nebula boost b, at pixel position fc
+  float field(vec2 fc, float b){
+    vec2 g = fc / (4. * uDpr), gi = floor(g), gf = fract(g) - .5;
+    float cloud = smoothstep(.45 - .06 * b, .8, fbm(gi * .045 + vec2(uT * .02, 0.)));
+    float dotR = .42 * sqrt(cloud) * step(h21(gi), .25 + .7 * cloud);
+    float l = (1. - smoothstep(dotR - .12, dotR + .05, length(gf))) * (.25 + .6 * cloud) * .67 * (1. + .5 * b);
+    vec2 gc = floor(fc / (3. * uDpr));
+    return l + step(.985 - .03 * cloud, h21(gc + 17.)) * (.5 + .5 * sin(uT * 6. + h21(gc) * 30.)) * .64; }
+  vec3 sky(vec2 uv, float asp){
+    vec2 g = gl_FragCoord.xy / (4. * uDpr), gi = floor(g), gf = fract(g) - .5;
+    float cloud = smoothstep(.45, .8, fbm(gi * .045 + vec2(uT * .02, 0.)));
+    float dotR = .42 * sqrt(cloud) * step(h21(gi), .25 + .7 * cloud);
+    vec3 c = vec3(.012, .02, .045) + vec3(.8, .82, .88) * (1. - smoothstep(dotR - .12, dotR + .05, length(gf))) * (.25 + .6 * cloud);
+    vec2 gc = floor(gl_FragCoord.xy / (3. * uDpr));
+    c += vec3(1.) * step(.985 - .03 * cloud, h21(gc + 17.)) * (.5 + .5 * sin(uT * 6. + h21(gc) * 30.)) * .8;
+    for (int i = 0; i < 7; i++){ float fi = float(i);
+      vec2 sp = vec2(h21(vec2(fi, 1.3)), h21(vec2(fi, 7.1))) * vec2(asp, 1.);
+      c += vec3(.95, .97, 1.) * star(uv * vec2(asp, 1.) - sp, .03 + .05 * h21(vec2(fi, 3.))); }
+    return c; }
+
+  // one corridor sample: slabs on a log-polar grid around the vanishing point, flying toward the viewer
+  vec3 corridor(float lr, float an, float s){
+    vec3 acc = vec3(0.);
+    for (int k = 0; k < 2; k++){
+      float fk = float(k);
+      vec2 g = vec2(lr * 2.6 + s - fk * .5, an * (14. + fk * 6.) + fk * .37);
+      vec2 f = fract(g) - .5, cell = floor(g);
+      cell.y = mod(cell.y, 14. + fk * 6.);   // wrap around the circle, so the hash has no seam
+      float on = step(.42, h21(cell + fk * 13.1));
+      vec2 q = abs(f) / vec2(.34, .4);
+      float slab = 1. - smoothstep(.92, 1., max(q.x, q.y));
+      float edge = slab * smoothstep(.78, .95, max(q.x, q.y));
+      // a page: cream with ruled text lines and a title bar
+      float lines = step(.55, fract(f.y * 9.)) * step(abs(f.x), .26) * step(f.y, .22);
+      float title = step(.26, f.y) * step(f.y, .32) * step(abs(f.x), .2);
+      float near = smoothstep(-2.6, .4, lr);
+      vec3 page = mix(vec3(1., .97, .9), vec3(.55, .5, .45), max(lines * .7, title));
+      float tint = h21(cell + 4.);
+      vec3 glow = tint < .3 ? uPop : (tint < .55 ? uOk : vec3(.75, .8, 1.));
+      acc += (page * slab * .9 + glow * edge * 1.6) * on * near;
+    }
+    return acc; }
+
+  void main(){
+    vec2 uv = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uRes;
+    float asp = uRes.x / uRes.y, p = uP;
+    vec2 q = (uv - uO) * vec2(asp, 1.);
+    float d = length(q);
+    vec3 col = vec3(0.); float a = 0.;
+
+    if (uMode < 1.5) {
+      // ---------- ink bleed: an ink blot spreads from the click over the old screen, then a ragged
+      // clearing opens from the same point and the next screen shows through ----------
+      float rag = (fbm(q * 5. + 3.) - .5) * .22 + (vn(q * 40.) - .5) * .04;
+      float dn = d + rag;
+      vec2 cell = floor(gl_FragCoord.xy / (2. * uDpr));
+      float E = 2.4 * smoothstep(0., .42, p);
+      // the wet edge feathers into dithered speckle, like ink soaking into paper
+      float feather = smoothstep(E - .12, E, dn);
+      float eng = (1. - feather) * step(h21(cell) * .9, 1. - feather);
+      float R = 2.2 * pow(smoothstep(.36, 1., p), 1.6);
+      float open = 1. - smoothstep(R - .1, R, dn);
+      float clear = open * step(h21(cell + 7.) * .9, open);
+      col = uLine; a = eng * (1. - clear);
+    } else {
+      // ---------- dive ----------
+      vec2 c = (uv - vec2(.5 + sin(uT * .7) * .02, .48)) * vec2(asp, 1.);
+      float r = length(c), an = atan(c.y, c.x) / 6.2831 + .5, lr = log(max(r, .01));
+      float s = 9. * p * p;                         // accelerating flight
+      // zoom blur toward the vanishing point: average a few samples along the radius
+      // zoom blur toward the vanishing point, written out: a loop around corridor() compiles to black here
+      float zb = .012 * (1. + 2.5 * p);
+      vec3 cor = (corridor(lr, an, s) + corridor(lr - zb, an, s) + corridor(lr - 2. * zb, an, s)) / 3.;
+      vec3 base = mix(vec3(.02, .03, .06), vec3(.06, .05, .12), smoothstep(0., 1., r));
+      // aurora sheets fanning out of the source
+      vec2 ring = vec2(cos(an * 6.2831), sin(an * 6.2831));   // periodic in angle, so no seam
+      float sheet = pow(fbm(ring * 3. + vec2(lr * .6 - s * .15)), 3.) * exp(-r * .9) * 1.6;
+      vec3 aur = mix(uPop, uOk, fbm(ring * 1.5 + 1.3)) * sheet;
+      // dotted rails at four angles
+      float rails = 0.;
+      for (int k = 0; k < 4; k++){ float ra = .125 + float(k) * .25;
+        float da = abs(fract(an - ra + .5) - .5) * r * 6.2831;
+        rails += (1. - smoothstep(.002, .006, da)) * step(.7, fract(lr * 7. + s * 1.4)) * smoothstep(.05, .4, r); }
+      vec3 core = vec3(1., .85, .95) * exp(-r * 9.) * 1.6;
+      col = base + cor + aur + rails * vec3(.9, .95, 1.) * .9 + core;
+      // iris in from the card, white flash, iris out onto the workspace
+      float iin = 1. - smoothstep(2.4 * smoothstep(0., .22, p) - .02, 2.4 * smoothstep(0., .22, p) + .02, d);
+      float Ro = 2.2 * pow(smoothstep(.8, 1., p), 1.4);
+      vec2 qc = (uv - .5) * vec2(asp, 1.);
+      float iout = smoothstep(Ro - .06, Ro + .02, length(qc) + (fbm(qc * 6.) - .5) * .08 * step(.001, Ro));
+      col = mix(col, vec3(1.), smoothstep(.7, .8, p) * (1. - smoothstep(.8, .9, p)) * .8);
+      a = iin * iout;
+    }
+    gl_FragColor = vec4(col, clamp(a, 0., 1.));
+  }`;
+  const sh = (t, src) => { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(x)); return x; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 p; void main(){ gl_Position = vec4(p,0.,1.); }")); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, engrave.plate || document.createElement("canvas"));
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  const U = n => gl.getUniformLocation(pr, n), hex = h => [1,3,5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+  const DUR = { burn:1900, dive:1750 }, SWAP = { burn:.34, dive:.62 };
+  let run = null;
+  cv.addEventListener("click", () => { if (run) run.t0 = performance.now() - DUR[run.mode] * .97; });
+
+  api.play = (mode, origin, swap) => {
+    if (reduced || run) { swap(); return; }
+    // half-resolution is plenty under a moving effect, and keeps the corridor smooth
+    const dpr = Math.min(devicePixelRatio || 1, 1.25);
+    cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr); gl.viewport(0, 0, cv.width, cv.height);
+    const cs = getComputedStyle(document.documentElement);
+    gl.uniform2f(U("uRes"), cv.width, cv.height); gl.uniform1f(U("uDpr"), dpr); gl.uniform1f(U("uMode"), mode === "burn" ? 1 : 2);
+    gl.uniform2f(U("uO"), origin[0], origin[1]);
+    gl.uniform3fv(U("uPaper"), hex(cs.getPropertyValue("--bg").trim())); gl.uniform3fv(U("uLine"), hex(cs.getPropertyValue("--f2").trim()));
+    gl.uniform3fv(U("uPop"), hex(cs.getPropertyValue("--pop").trim())); gl.uniform3fv(U("uOk"), hex(cs.getPropertyValue("--ok").trim()));
+    run = { mode, t0:performance.now(), swapped:false };
+    cv.classList.add("on");
+    (function frame(now) {
+      // window.FX_HOLD = 0..1 freezes the transition at that point (for inspecting frames)
+      const p = window.FX_HOLD ?? Math.min(1, (now - run.t0) / DUR[mode]);
+      if (!run.swapped && p >= SWAP[mode]) { run.swapped = true; swap(); }
+      gl.uniform1f(U("uP"), p); gl.uniform1f(U("uT"), (now - run.t0) / 1000);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (p < 1 || window.FX_HOLD != null) requestAnimationFrame(frame);
+      else { if (!run.swapped) swap(); run = null; cv.classList.remove("on"); gl.clear(gl.COLOR_BUFFER_BIT); }
+    })(run.t0);
+  };
+  return api;
+})();
+
+/* Camera move. Every screen is a place in one sky: sign-in sits above the library, the course sits
+   to the right of it. The camera travels there, and the old screen, the new screen and three depths
+   of stars all move with one easing at different rates, so it reads as one shot. dir is [1, 0] for
+   right, [0, 1] for down. */
+var camera = camera || { x:0, y:0 };   // var, because the star field reads it before this line runs
+async function cameraMove(dir, swap) {
+  const old = $("#app .view");
+  if (reduced || !old || !old.animate) { swap(); return; }
+  const D = 1150, ease = "cubic-bezier(.7,0,.2,1)", L = dir[0] ? innerWidth : innerHeight;
+  const sg = dir[0] || dir[1];   // -1 when going back, so everything mirrors
+  const tr = k => dir[0] ? `translateX(${k * L * sg}px)` : `translateY(${k * L * sg}px)`;
+  const go = (el, k, fade) => el?.animate([{ transform:tr(k[0]), opacity:fade ? +(k[0] === 0) : 1 }, { transform:tr(k[1]), opacity:fade ? +(k[1] === 0) : 1 }], { duration:D, easing:ease, fill:"both" });
+  // freeze the old screen as a ghost, then build the new one in its place
+  const r = old.getBoundingClientRect(), ghost = old.cloneNode(true);
+  ghost.querySelectorAll(".st").forEach(n => { n.classList.remove("st"); n.style.animation = "none"; });
+  Object.assign(ghost.style, { position:"fixed", left:r.left + "px", top:r.top + "px", width:r.width + "px", height:r.height + "px", margin:0, zIndex:2, pointerEvents:"none", animation:"none" });
+  document.body.appendChild(ghost);
+  const hadHeader = !!$("#app header.top");
+  swap();
+  const nv = $("#app .view");
+  nv?.style.setProperty("animation", "none");
+  nv?.querySelectorAll(".st").forEach(n => { n.classList.remove("st"); n.style.animation = "none"; });
+  // old screen leaves in two layers: text first, cards behind it
+  [...ghost.children].filter(n => !n.matches(".grid")).forEach(n => go(n, [0, -1.25]));
+  ghost.querySelectorAll(".grid > *").forEach(n => go(n, [0, -1.05]));
+  // new screen arrives in layers: workspace panes at three depths, otherwise text then cards
+  const panes = nv ? [...nv.querySelectorAll(".pane")] : [];
+  const parts = panes.length ? panes : nv ? [...nv.children].flatMap(n => n.matches(".grid") ? [...n.children] : [n]) : [];
+  const anims = parts.map((p, i) => go(p, panes.length ? [[1.3, 0], [1, 0], [.85, 0]][Math.min(i, 2)] : [p.matches(".course, .grid > *") ? 1.05 : 1.25, 0]));
+  // a header that was not on the old screen fades in, as the frame of the camera
+  if (!hadHeader) $("#app header.top")?.animate([{ opacity:0 }, { opacity:1 }], { duration:D * .5, delay:D * .5, easing:"ease-out", fill:"both" });
+  // the sky travels with them
+  const x0 = camera.x, y0 = camera.y, t0 = performance.now();
+  await new Promise(done => (function f(now) {
+    const k = Math.min(1, (now - t0) / D), e = k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+    camera.x = x0 + dir[0] * L * e; camera.y = y0 + dir[1] * L * e;
+    k < 1 ? requestAnimationFrame(f) : done();
+  })(t0));
+  ghost.remove();
+  anims.forEach(a => a?.cancel());
+}
+
+/* =====================================================================
+   Depth and motion helpers
+   ===================================================================== */
+function stagger(root, sel) {
+  if (reduced) return;
+  root.querySelectorAll(sel).forEach((n, i) => { n.classList.remove("st"); void n.offsetWidth; n.style.setProperty("--i", Math.min(i, 24)); n.classList.add("st");
+    n.addEventListener("animationend", () => n.classList.remove("st"), { once:true }); });
+}
+// Count the numbers after the first "·" up from zero, e.g. the latency and cost readout.
+function tick(el) {
+  if (!el || reduced) return;
+  const txt = el.textContent, from = txt.indexOf("·", txt.indexOf("·") + 1), nums = [...txt.matchAll(/\d+(\.\d+)?/g)].filter(m => m.index > from);
+  const t0 = performance.now();
+  (function f(now) { const k = Math.min(1, (now - t0) / 900), e = 1 - (1 - k) ** 3; let out = "", last = 0;
+    for (const m of nums) { const v = parseFloat(m[0]), d = m[1] ? m[1].length - 1 : 0; out += txt.slice(last, m.index) + (v * e).toFixed(d); last = m.index + m[0].length; }
+    el.textContent = out + txt.slice(last); if (k < 1) requestAnimationFrame(f); })(t0);
+}
+// Pointer parallax: one eased pointer position drives the field, the orbs and the pane spotlight.
+const ptr = { x:0, y:0, tx:0, ty:0 };
+addEventListener("pointermove", e => {
+  ptr.tx = e.clientX / innerWidth * 2 - 1; ptr.ty = e.clientY / innerHeight * 2 - 1;
+  const pane = e.target.closest?.(".pane");
+  if (pane) { const r = pane.getBoundingClientRect(); pane.style.setProperty("--sx", e.clientX - r.left + "px"); pane.style.setProperty("--sy", e.clientY - r.top + "px"); }
+  const card = e.target.closest?.(".course:not(.new):not(.planned)");
+  document.querySelectorAll(".course").forEach(c => { if (c !== card) c.style.transform = ""; });
+  if (card && !reduced) { const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    card.style.transform = `perspective(900px) translateY(-6px) rotateX(${-y * 9}deg) rotateY(${x * 11}deg)`; card.style.setProperty("--tx", x); card.style.setProperty("--ty", y); }
+  // magnetic primary buttons
+  const btn = e.target.closest?.(".btn:not(.ghost)");
+  document.querySelectorAll(".btn:not(.ghost)").forEach(b => { if (b !== btn) b.style.translate = ""; });
+  if (btn && !reduced) { const r = btn.getBoundingClientRect(); btn.style.translate = `${(e.clientX - r.left - r.width / 2) * .12}px ${(e.clientY - r.top - r.height / 2) * .2}px`; }
+});
+if (!reduced) (function loop() { ptr.x += (ptr.tx - ptr.x) * .06; ptr.y += (ptr.ty - ptr.y) * .06;
+  document.documentElement.style.setProperty("--mx", ptr.x.toFixed(3)); document.documentElement.style.setProperty("--my", ptr.y.toFixed(3)); requestAnimationFrame(loop); })();
+// The gap card is a moment: everything else softens a little while it is up.
+new MutationObserver(() => document.body.classList.toggle("dof-lite", $("#gapcard").classList.contains("in"))).observe($("#gapcard"), { attributes:true, attributeFilter:["class"] });
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,868 @@
+{
+  "POST /api/auth/demo/{which}": {
+    "url": "/api/auth/demo/a",
+    "status": 200,
+    "request": null,
+    "response": {
+      "id": "u_22dbff63aec14752",
+      "email": "demo-a@mindster.local",
+      "display_name": "Demo Account A"
+    }
+  },
+  "GET /api/auth/me": {
+    "url": "/api/auth/me",
+    "status": 200,
+    "request": null,
+    "response": {
+      "id": "u_22dbff63aec14752",
+      "email": "demo-a@mindster.local",
+      "display_name": "Demo Account A"
+    }
+  },
+  "GET /api/courses": {
+    "url": "/api/courses",
+    "status": 200,
+    "request": null,
+    "response": [
+      {
+        "id": "c_b619df4156dd4c62",
+        "title": "Calculus I",
+        "code": "MATH101-CALC1",
+        "active_source_version_id": "sv_099b3e25555e499e"
+      }
+    ]
+  },
+  "GET /api/courses/{course_id}": {
+    "url": "/api/courses/c_b619df4156dd4c62",
+    "status": 200,
+    "request": null,
+    "response": {
+      "id": "c_b619df4156dd4c62",
+      "title": "Calculus I",
+      "code": "MATH101-CALC1",
+      "active_source_version_id": "sv_099b3e25555e499e",
+      "versions": [
+        {
+          "id": "sv_099b3e25555e499e",
+          "version_number": 1,
+          "status": "ready",
+          "total_pages": 20,
+          "total_concepts": 25
+        }
+      ],
+      "files": [
+        {
+          "id": "sf_7cb332a0b20a4b0a",
+          "filename": "calculus_i_notes.pdf",
+          "page_count": 20
+        }
+      ]
+    }
+  },
+  "GET /api/courses/{course_id}/graph": {
+    "url": "/api/courses/c_b619df4156dd4c62/graph",
+    "status": 200,
+    "request": null,
+    "response": {
+      "concepts": [
+        {
+          "id": "cn_201479627d0f4928",
+          "slug": "algebraic-manipulation",
+          "name": "Algebraic manipulation",
+          "summary": "Expanding, factoring and simplifying expressions before calculus.",
+          "review_status": "approved",
+          "page": 1
+        },
+        {
+          "id": "cn_d78e8499482a4072",
+          "slug": "chain-rule",
+          "name": "Chain rule",
+          "summary": "Differentiating a composite as outer derivative times inner derivative.",
+          "review_status": "approved",
+          "page": 14
+        },
+        {
+          "id": "cn_7dd39e720a0a49ef",
+          "slug": "composite-functions",
+          "name": "Composite functions",
+          "summary": "Building f(g(x)) and identifying inner and outer functions.",
+          "review_status": "approved",
+          "page": 11
+        },
+        {
+          "id": "cn_834f3c72928b4978",
+          "slug": "constant-multiple-and-sum-rules",
+          "name": "Constant multiple and sum rules",
+          "summary": "Differentiating scaled terms and sums.",
+          "review_status": "approved",
+          "page": 9
+        },
+        {
+          "id": "cn_f3a987aa89624bc1",
+          "slug": "continuity",
+          "name": "Continuity",
+          "summary": "Functions with no jumps or holes at a point.",
+          "review_status": "approved",
+          "page": 7
+        },
+        {
+          "id": "cn_7a1e1ebc922a4763",
+          "slug": "curve-sketching",
+          "name": "Curve sketching",
+          "summary": "Using derivatives to describe the shape of a graph.",
+          "review_status": "approved",
+          "page": 18
+        },
+        {
+          "id": "cn_ee75755f01e74b4c",
+          "slug": "derivative-definition",
+          "name": "Derivative definition",
+          "summary": "The derivative as a limit of difference quotients.",
+          "review_status": "approved",
+          "page": 8
+        },
+        {
+          "id": "cn_8c5093d7b9554a6c",
+          "slug": "exponent-rules",
+          "name": "Exponent rules",
+          "summary": "Multiplying, dividing and raising powers.",
+          "review_status": "approved",
+          "page": 2
+        },
+        {
+          "id": "cn_5f6f4b01271d48ce",
+          "slug": "exponential-derivatives",
+          "name": "Exponential derivatives",
+          "summary": "Derivatives of e^x and a^x.",
+          "review_status": "approved",
+          "page": 12
+        },
+        {
+          "id": "cn_6dd7cc9cfa494d8f",
+          "slug": "extrema",
+          "name": "Extrema",
+          "summary": "Absolute and local maxima and minima.",
+          "review_status": "approved",
+          "page": 17
+        },
+        {
+          "id": "cn_473761e85a9a43d3",
+          "slug": "function-notation",
+          "name": "Function notation",
+          "summary": "Evaluating f(a) and f(x + h).",
+          "review_status": "approved",
+          "page": 5
+        },
+        {
+          "id": "cn_f20a7d517b4d4b54",
+          "slug": "functions",
+          "name": "Functions",
+          "summary": "Inputs, outputs, domain and range.",
+          "review_status": "approved",
+          "page": 4
+        },
+        {
+          "id": "cn_ca271a35a3214455",
+          "slug": "implicit-differentiation",
+          "name": "Implicit differentiation",
+          "summary": "Differentiating equations that define y implicitly.",
+          "review_status": "approved",
+          "page": 15
+        },
+        {
+          "id": "cn_7c64421673c04e50",
+          "slug": "inverse-functions",
+          "name": "Inverse functions",
+          "summary": "Undoing a function, and the one-to-one condition.",
+          "review_status": "approved",
+          "page": 6
+        },
+        {
+          "id": "cn_0a9be1be151a40c8",
+          "slug": "limit-laws",
+          "name": "Limit laws",
+          "summary": "Rules for limits of sums, products and constant multiples.",
+          "review_status": "approved",
+          "page": 7
+        },
+        {
+          "id": "cn_3cf78f5b04834983",
+          "slug": "limits",
+          "name": "Limits",
+          "summary": "The value a function approaches as x approaches a point.",
+          "review_status": "approved",
+          "page": 7
+        },
+        {
+          "id": "cn_192d61f96a8c455a",
+          "slug": "linear-approximation",
+          "name": "Linear approximation",
+          "summary": "Estimating a function near a point with its tangent line.",
+          "review_status": "approved",
+          "page": 16
+        },
+        {
+          "id": "cn_276f9da9f85f4c5e",
+          "slug": "linear-functions",
+          "name": "Linear functions",
+          "summary": "Lines of the form ax + b and their constant slope.",
+          "review_status": "approved",
+          "page": 3
+        },
+        {
+          "id": "cn_5f227e00afaa4aa8",
+          "slug": "logarithm-derivatives",
+          "name": "Logarithm derivatives",
+          "summary": "Derivative of the natural logarithm and log rules.",
+          "review_status": "approved",
+          "page": 13
+        },
+        {
+          "id": "cn_123164e4e36645d5",
+          "slug": "mean-value-theorem",
+          "name": "Mean value theorem",
+          "summary": "A secant slope equals some tangent slope.",
+          "review_status": "approved",
+          "page": 17
+        },
+        {
+          "id": "cn_9af3a2f82f8e4cfd",
+          "slug": "power-rule-derivatives",
+          "name": "Power rule for derivatives",
+          "summary": "Differentiating x^n and linear functions.",
+          "review_status": "approved",
+          "page": 8
+        },
+        {
+          "id": "cn_9907ce038a744843",
+          "slug": "product-rule",
+          "name": "Product rule",
+          "summary": "Differentiating a product of two functions.",
+          "review_status": "approved",
+          "page": 9
+        },
+        {
+          "id": "cn_81ba76ed802246fc",
+          "slug": "quotient-rule",
+          "name": "Quotient rule",
+          "summary": "Differentiating a ratio of two functions.",
+          "review_status": "approved",
+          "page": 10
+        },
+        {
+          "id": "cn_220578d358434291",
+          "slug": "related-rates",
+          "name": "Related rates",
+          "summary": "Differentiating a relation between quantities that change in time.",
+          "review_status": "approved",
+          "page": 16
+        },
+        {
+          "id": "cn_dbffb37a9a21426b",
+          "slug": "trig-derivatives",
+          "name": "Trig derivatives",
+          "summary": "Derivatives of sine, cosine and tangent.",
+          "review_status": "approved",
+          "page": 10
+        }
+      ],
+      "edges": [
+        {
+          "id": "pe_00fa4944ebb348a0",
+          "from_concept_id": "cn_6dd7cc9cfa494d8f",
+          "to_concept_id": "cn_7a1e1ebc922a4763",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.9,
+          "evidence_passage_id": "p_099b3e25555e499e_0_18_0",
+          "evidence_page": 18,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_09a9d3981de345cf",
+          "from_concept_id": "cn_9af3a2f82f8e4cfd",
+          "to_concept_id": "cn_81ba76ed802246fc",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.7,
+          "evidence_passage_id": "p_099b3e25555e499e_0_10_0",
+          "evidence_page": 10,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_0b71bfcf330e4ff6",
+          "from_concept_id": "cn_8c5093d7b9554a6c",
+          "to_concept_id": "cn_9af3a2f82f8e4cfd",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.8,
+          "evidence_passage_id": "p_099b3e25555e499e_0_8_0",
+          "evidence_page": 8,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_0daa5f7f313b49ae",
+          "from_concept_id": "cn_ee75755f01e74b4c",
+          "to_concept_id": "cn_9af3a2f82f8e4cfd",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.9,
+          "evidence_passage_id": "p_099b3e25555e499e_0_8_0",
+          "evidence_page": 8,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_0ff5de7cb5c24344",
+          "from_concept_id": "cn_276f9da9f85f4c5e",
+          "to_concept_id": "cn_192d61f96a8c455a",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.8,
+          "evidence_passage_id": "p_099b3e25555e499e_0_16_0",
+          "evidence_page": 16,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_16140f9d1f9542df",
+          "from_concept_id": "cn_6dd7cc9cfa494d8f",
+          "to_concept_id": "cn_123164e4e36645d5",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.8,
+          "evidence_passage_id": "p_099b3e25555e499e_0_17_0",
+          "evidence_page": 17,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_1755600ecf254faa",
+          "from_concept_id": "cn_f20a7d517b4d4b54",
+          "to_concept_id": "cn_276f9da9f85f4c5e",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.8,
+          "evidence_passage_id": "p_099b3e25555e499e_0_3_0",
+          "evidence_page": 3,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_1dde757879254048",
+          "from_concept_id": "cn_9af3a2f82f8e4cfd",
+          "to_concept_id": "cn_d78e8499482a4072",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.95,
+          "evidence_passage_id": "p_099b3e25555e499e_0_14_0",
+          "evidence_page": 14,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_2728327894df44b3",
+          "from_concept_id": "cn_81ba76ed802246fc",
+          "to_concept_id": "cn_7a1e1ebc922a4763",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.7,
+          "evidence_passage_id": "p_099b3e25555e499e_0_18_0",
+          "evidence_page": 18,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_2f885ed8351c4c6d",
+          "from_concept_id": "cn_3cf78f5b04834983",
+          "to_concept_id": "cn_dbffb37a9a21426b",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.7,
+          "evidence_passage_id": "p_099b3e25555e499e_0_10_0",
+          "evidence_page": 10,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_31091d3c3e624b90",
+          "from_concept_id": "cn_3cf78f5b04834983",
+          "to_concept_id": "cn_f3a987aa89624bc1",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.8,
+          "evidence_passage_id": "p_099b3e25555e499e_0_7_0",
+          "evidence_page": 7,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_454cb47ecaf84b71",
+          "from_concept_id": "cn_473761e85a9a43d3",
+          "to_concept_id": "cn_ee75755f01e74b4c",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.7,
+          "evidence_passage_id": "p_099b3e25555e499e_0_8_0",
+          "evidence_page": 8,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_477cc527a59646ba",
+          "from_concept_id": "cn_ca271a35a3214455",
+          "to_concept_id": "cn_220578d358434291",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.9,
+          "evidence_passage_id": "p_099b3e25555e499e_0_16_0",
+          "evidence_page": 16,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_4a88c82a4ddc4856",
+          "from_concept_id": "cn_201479627d0f4928",
+          "to_concept_id": "cn_276f9da9f85f4c5e",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.7,
+          "evidence_passage_id": "p_099b3e25555e499e_0_3_0",
+          "evidence_page": 3,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_4dfb91f75711417b",
+          "from_concept_id": "cn_8c5093d7b9554a6c",
+          "to_concept_id": "cn_5f6f4b01271d48ce",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.8,
+          "evidence_passage_id": "p_099b3e25555e499e_0_12_0",
+          "evidence_page": 12,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_5306ee047bd04693",
+          "from_concept_id": "cn_7c64421673c04e50",
+          "to_concept_id": "cn_5f227e00afaa4aa8",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.8,
+          "evidence_passage_id": "p_099b3e25555e499e_0_13_0",
+          "evidence_page": 13,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_5d93f797e0344ec6",
+          "from_concept_id": "cn_0a9be1be151a40c8",
+          "to_concept_id": "cn_f3a987aa89624bc1",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.6,
+          "evidence_passage_id": "p_099b3e25555e499e_0_7_0",
+          "evidence_page": 7,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_6fc5de2d3d714eb6",
+          "from_concept_id": "cn_9af3a2f82f8e4cfd",
+          "to_concept_id": "cn_6dd7cc9cfa494d8f",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.7,
+          "evidence_passage_id": "p_099b3e25555e499e_0_17_0",
+          "evidence_page": 17,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_77374c1077884ade",
+          "from_concept_id": "cn_ee75755f01e74b4c",
+          "to_concept_id": "cn_dbffb37a9a21426b",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.8,
+          "evidence_passage_id": "p_099b3e25555e499e_0_10_0",
+          "evidence_page": 10,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_795c914833d44299",
+          "from_concept_id": "cn_201479627d0f4928",
+          "to_concept_id": "cn_8c5093d7b9554a6c",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.9,
+          "evidence_passage_id": "p_099b3e25555e499e_0_2_0",
+          "evidence_page": 2,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_7e9982deac604e0c",
+          "from_concept_id": "cn_ee75755f01e74b4c",
+          "to_concept_id": "cn_192d61f96a8c455a",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.8,
+          "evidence_passage_id": "p_099b3e25555e499e_0_16_0",
+          "evidence_page": 16,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_7ef39df953324f58",
+          "from_concept_id": "cn_f20a7d517b4d4b54",
+          "to_concept_id": "cn_473761e85a9a43d3",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.9,
+          "evidence_passage_id": "p_099b3e25555e499e_0_5_0",
+          "evidence_page": 5,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_9beeffb29e594637",
+          "from_concept_id": "cn_9af3a2f82f8e4cfd",
+          "to_concept_id": "cn_9907ce038a744843",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.8,
+          "evidence_passage_id": "p_099b3e25555e499e_0_9_0",
+          "evidence_page": 9,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_a014f83358ea42e1",
+          "from_concept_id": "cn_f3a987aa89624bc1",
+          "to_concept_id": "cn_6dd7cc9cfa494d8f",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.8,
+          "evidence_passage_id": "p_099b3e25555e499e_0_17_0",
+          "evidence_page": 17,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_a4490f85bb7f4c22",
+          "from_concept_id": "cn_9907ce038a744843",
+          "to_concept_id": "cn_81ba76ed802246fc",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.8,
+          "evidence_passage_id": "p_099b3e25555e499e_0_10_0",
+          "evidence_page": 10,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_b1e0ab67dea44d3f",
+          "from_concept_id": "cn_f20a7d517b4d4b54",
+          "to_concept_id": "cn_7c64421673c04e50",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.8,
+          "evidence_passage_id": "p_099b3e25555e499e_0_6_0",
+          "evidence_page": 6,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_b25129b033504f10",
+          "from_concept_id": "cn_5f6f4b01271d48ce",
+          "to_concept_id": "cn_5f227e00afaa4aa8",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.9,
+          "evidence_passage_id": "p_099b3e25555e499e_0_13_0",
+          "evidence_page": 13,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_b35488c8a2804fc5",
+          "from_concept_id": "cn_f3a987aa89624bc1",
+          "to_concept_id": "cn_123164e4e36645d5",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.9,
+          "evidence_passage_id": "p_099b3e25555e499e_0_17_0",
+          "evidence_page": 17,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_bafaeee67d164fef",
+          "from_concept_id": "cn_d78e8499482a4072",
+          "to_concept_id": "cn_ca271a35a3214455",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.9,
+          "evidence_passage_id": "p_099b3e25555e499e_0_15_0",
+          "evidence_page": 15,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_c59b0312e0dd4c9f",
+          "from_concept_id": "cn_ee75755f01e74b4c",
+          "to_concept_id": "cn_5f6f4b01271d48ce",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.7,
+          "evidence_passage_id": "p_099b3e25555e499e_0_12_0",
+          "evidence_page": 12,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_ea85ea355f8d43f1",
+          "from_concept_id": "cn_7dd39e720a0a49ef",
+          "to_concept_id": "cn_d78e8499482a4072",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.95,
+          "evidence_passage_id": "p_099b3e25555e499e_0_14_0",
+          "evidence_page": 14,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_ebbb4b10fe004a5b",
+          "from_concept_id": "cn_9af3a2f82f8e4cfd",
+          "to_concept_id": "cn_834f3c72928b4978",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.9,
+          "evidence_passage_id": "p_099b3e25555e499e_0_9_0",
+          "evidence_page": 9,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_eea90dea5bea4afd",
+          "from_concept_id": "cn_473761e85a9a43d3",
+          "to_concept_id": "cn_7dd39e720a0a49ef",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.9,
+          "evidence_passage_id": "p_099b3e25555e499e_0_11_0",
+          "evidence_page": 11,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_fbcc095a04f14abb",
+          "from_concept_id": "cn_3cf78f5b04834983",
+          "to_concept_id": "cn_ee75755f01e74b4c",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.9,
+          "evidence_passage_id": "p_099b3e25555e499e_0_8_0",
+          "evidence_page": 8,
+          "reviewer_note": null
+        },
+        {
+          "id": "pe_fcc302e0686c46ce",
+          "from_concept_id": "cn_3cf78f5b04834983",
+          "to_concept_id": "cn_0a9be1be151a40c8",
+          "edge_type": "requires",
+          "review_status": "approved",
+          "confidence": 0.9,
+          "evidence_passage_id": "p_099b3e25555e499e_0_7_0",
+          "evidence_page": 7,
+          "reviewer_note": null
+        }
+      ],
+      "outline": "Algebraic manipulation (requires: none)\nExponent rules (requires: Algebraic manipulation)\nFunctions (requires: none)\nFunction notation (requires: Functions)\nComposite functions (requires: Function notation)\nInverse functions (requires: Functions)\nLimits (requires: none)\nDerivative definition (requires: Function notation, Limits)\nExponential derivatives (requires: Derivative definition, Exponent rules)\nLimit laws (requires: Limits)\nContinuity (requires: Limit laws, Limits)\nLinear functions (requires: Algebraic manipulation, Functions)\nLinear approximation (requires: Derivative definition, Linear functions)\nLogarithm derivatives (requires: Exponential derivatives, Inverse functions)\nPower rule for derivatives (requires: Derivative definition, Exponent rules)\nChain rule (requires: Composite functions, Power rule for derivatives)\nConstant multiple and sum rules (requires: Power rule for derivatives)\nExtrema (requires: Continuity, Power rule for derivatives)\nImplicit differentiation (requires: Chain rule)\nMean value theorem (requires: Continuity, Extrema)\nProduct rule (requires: Power rule for derivatives)\nQuotient rule (requires: Power rule for derivatives, Product rule)\nCurve sketching (requires: Extrema, Quotient rule)\nRelated rates (requires: Implicit differentiation)\nTrig derivatives (requires: Derivative definition, Limits)"
+    }
+  },
+  "GET /api/courses/{course_id}/versions/{version_id}/passages?flagged=true": {
+    "url": "/api/courses/c_b619df4156dd4c62/versions/sv_099b3e25555e499e/passages?flagged=true",
+    "status": 200,
+    "request": null,
+    "response": []
+  },
+  "GET /api/courses/{course_id}/versions/{version_id}/pages/{n}.png?file_id=": {
+    "url": "/api/courses/c_b619df4156dd4c62/versions/sv_099b3e25555e499e/pages/1.png?file_id=sf_7cb332a0b20a4b0a",
+    "status": 200,
+    "request": null,
+    "response": "<image/png, 89842 bytes>"
+  },
+  "GET /api/courses/{course_id}/versions/{version_id}/files/{file_id}": {
+    "url": "/api/courses/c_b619df4156dd4c62/versions/sv_099b3e25555e499e/files/sf_7cb332a0b20a4b0a",
+    "status": 200,
+    "request": null,
+    "response": "<application/pdf, 17733 bytes>"
+  },
+  "GET /api/courses/{course_id}/problems": {
+    "url": "/api/courses/c_b619df4156dd4c62/problems",
+    "status": 200,
+    "request": null,
+    "response": [
+      {
+        "id": "pb_040711d21e174ae7",
+        "prompt_text": "Differentiate y = (3x + 1)^2.",
+        "target_concept_id": "cn_d78e8499482a4072",
+        "is_practice": false
+      }
+    ]
+  },
+  "GET /api/courses/{course_id}/problems?practice=true": {
+    "url": "/api/courses/c_b619df4156dd4c62/problems?practice=true",
+    "status": 200,
+    "request": null,
+    "response": [
+      {
+        "id": "pb_98432d4101104e59",
+        "prompt_text": "Differentiate y = (2x - 1)^3.",
+        "target_concept_id": "cn_d78e8499482a4072",
+        "is_practice": true
+      }
+    ]
+  },
+  "POST /api/courses/{course_id}/study/ask": {
+    "url": "/api/courses/c_b619df4156dd4c62/study/ask",
+    "status": 200,
+    "request": {
+      "question": "How do I differentiate a composite function like f(g(x))?"
+    },
+    "response": {
+      "status": "supported",
+      "answer_markdown": "To differentiate a composite function like f(g(x)), you use the chain rule. The rule is d/dx [f(g(x))] = f'(g(x)) * g'(x), which means you differentiate the outer function, leave the inner function unchanged, and then multiply by the derivative of the inner function.",
+      "claims": [
+        {
+          "statement": "The chain rule for differentiating a composite function f(g(x)) is d/dx [f(g(x))] = f'(g(x)) * g'(x).",
+          "passage_id": "p_099b3e25555e499e_0_14_0",
+          "quote": "d/dx [f(g(x))] = f'(g(x)) * g'(x)",
+          "page_number": 14
+        },
+        {
+          "statement": "In words, the chain rule means to differentiate the outer function, leave the inner function unchanged, then multiply by the derivative of the inner function.",
+          "passage_id": "p_099b3e25555e499e_0_14_0",
+          "quote": "In words: differentiate the outer function, leave the inner function unchanged, then multiply by the derivative of the inner function.",
+          "page_number": 14
+        }
+      ],
+      "dropped_count": 0,
+      "conflict_note": null,
+      "page_jump": 14,
+      "evidence": [
+        {
+          "label": "P1",
+          "passage_id": "p_099b3e25555e499e_0_14_0",
+          "page_number": 14
+        },
+        {
+          "label": "P2",
+          "passage_id": "p_099b3e25555e499e_0_11_0",
+          "page_number": 11
+        },
+        {
+          "label": "P3",
+          "passage_id": "p_099b3e25555e499e_0_19_0",
+          "page_number": 19
+        },
+        {
+          "label": "P4",
+          "passage_id": "p_099b3e25555e499e_0_5_0",
+          "page_number": 5
+        },
+        {
+          "label": "P5",
+          "passage_id": "p_099b3e25555e499e_0_15_0",
+          "page_number": 15
+        }
+      ],
+      "meta": {
+        "cache_hit": false,
+        "replay": false,
+        "latency_ms": 1652,
+        "cost_idr": 0.0,
+        "model_id": "gemini-3.5-flash-lite"
+      }
+    }
+  },
+  "POST /api/courses/{course_id}/trace/start": {
+    "url": "/api/courses/c_b619df4156dd4c62/trace/start",
+    "status": 201,
+    "request": {
+      "problem_id": "pb_040711d21e174ae7",
+      "root_answer": "1"
+    },
+    "response": {
+      "outcome": "trace",
+      "trace": {
+        "trace_id": "tr_4eff1afef8684a7b",
+        "status": "active",
+        "outcome": null,
+        "step_index": 0,
+        "total_steps": 3,
+        "attempt_no": 1,
+        "current_check": {
+          "concept_name": "Composite functions",
+          "prompt_text": "Identify the inner function u = g(x) in y = (3x + 1)^2.",
+          "is_clarification": false
+        },
+        "history": [],
+        "gap": null,
+        "note": null,
+        "practice_problem": null
+      }
+    }
+  },
+  "POST /api/courses/{course_id}/trace/{trace_id}/step #1": {
+    "url": "/api/courses/c_b619df4156dd4c62/trace/tr_4eff1afef8684a7b/step",
+    "status": 200,
+    "request": {
+      "answer": "0",
+      "idempotency_key": "sample-step-1"
+    },
+    "response": {
+      "trace_id": "tr_4eff1afef8684a7b",
+      "status": "stopped_gap_found",
+      "outcome": "candidate_gap",
+      "step_index": 0,
+      "total_steps": 3,
+      "attempt_no": 1,
+      "current_check": null,
+      "history": [
+        {
+          "concept_name": "Composite functions",
+          "answer": "0",
+          "grade": "fail"
+        }
+      ],
+      "gap": {
+        "concept_id": "cn_7dd39e720a0a49ef",
+        "concept_name": "Composite functions",
+        "evidence": {
+          "passage_id": "p_099b3e25555e499e_0_11_0",
+          "page_number": 11,
+          "text": "Composite functions\nA composite function is a function built from another. If f(u) is the outer function and g(x) is the inner\nfunction, then f(g(x)) is the composite. Read it from the inside out: first apply g, then apply f.\nIn y = (3x + 1)^2 the inner function is u = 3x + 1 and the outer function is u^2. So y = f(g(x)) with f(u)\n= u^2 and g(x) = 3x + 1.\nIdentifying the inner function is the first step of the chain rule. A common error is to choose the\nwhole expression as the inner function. The inner function is the part that sits inside the outer\noperation, here 3x + 1.\nWrite the composition out as a check: f(g(x)) = (3x + 1)^2 matches the original expression.\n"
+        }
+      },
+      "note": "The check on Composite functions was not passed; this suggests, but does not prove, a gap there.",
+      "practice_problem": null
+    }
+  },
+  "POST /api/courses/{course_id}/gaps (save)": {
+    "url": "/api/courses/c_b619df4156dd4c62/gaps",
+    "status": 201,
+    "request": {
+      "trace_id": "tr_4eff1afef8684a7b"
+    },
+    "response": {
+      "id": "gp_7b658f72f8dd4b94",
+      "concept_id": "cn_7dd39e720a0a49ef",
+      "concept_name": "Composite functions",
+      "status": "tentative",
+      "uncertainty_summary": "The check on Composite functions was not passed; this suggests, but does not prove, a gap there.",
+      "next_review_at": "2026-11-30 13:29:15",
+      "remediation_pass_count": 0,
+      "evidence_page": 11
+    }
+  },
+  "GET /api/courses/{course_id}/gaps": {
+    "url": "/api/courses/c_b619df4156dd4c62/gaps",
+    "status": 200,
+    "request": null,
+    "response": [
+      {
+        "id": "gp_7b658f72f8dd4b94",
+        "concept_id": "cn_7dd39e720a0a49ef",
+        "concept_name": "Composite functions",
+        "status": "tentative",
+        "uncertainty_summary": "The check on Composite functions was not passed; this suggests, but does not prove, a gap there.",
+        "next_review_at": "2026-11-30 13:29:15",
+        "remediation_pass_count": 0,
+        "evidence_page": 11
+      }
+    ]
+  },
+  "GET /api/courses/{course_id}/review-queue": {
+    "url": "/api/courses/c_b619df4156dd4c62/review-queue",
+    "status": 200,
+    "request": null,
+    "response": []
+  }
+}

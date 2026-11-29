@@ -222,3 +222,37 @@ CREATE TABLE IF NOT EXISTS usage_telemetry (
     cache_hit INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Course outline for the sidebar: chapters, and the materials filed under them. A material is a lecture,
+-- a note, an assignment or a study pack. origin says where it came from (official LMS, the student's own,
+-- another source); synced marks an LMS item kept up to date; is_new marks one the student has not opened.
+-- source_file_id links a material to an uploaded PDF; page_from is where it starts in that PDF (or in the
+-- course's first file when there is no link). is_demo marks seeded example rows.
+CREATE TABLE IF NOT EXISTS course_chapters (
+    id TEXT PRIMARY KEY,
+    course_id TEXT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    number INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    page_from INTEGER,
+    page_to INTEGER,
+    UNIQUE(course_id, number)
+);
+
+CREATE TABLE IF NOT EXISTS course_materials (
+    id TEXT PRIMARY KEY,
+    course_id TEXT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    chapter_id TEXT REFERENCES course_chapters(id) ON DELETE SET NULL,
+    title TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('slides','doc','assignment','pack')),
+    origin TEXT NOT NULL CHECK (origin IN ('lms','mine','other')),
+    synced INTEGER NOT NULL DEFAULT 0,
+    is_new INTEGER NOT NULL DEFAULT 0,
+    source_file_id TEXT REFERENCES source_files(id) ON DELETE SET NULL,
+    page_from INTEGER,
+    is_demo INTEGER NOT NULL DEFAULT 0,
+    sort INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_materials_course ON course_materials(course_id, user_id);

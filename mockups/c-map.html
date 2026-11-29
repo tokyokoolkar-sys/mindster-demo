@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mindster · C · Map first</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root { --ink:#14161b; --bone:#ece5d6; --soft:#8a8579; --ember:#ff6a2b; --line:#3a3d44; --card:#1d2027; }
+* { box-sizing:border-box; }
+html,body { margin:0; height:100%; overflow:hidden; }
+body { background:var(--ink); color:var(--bone); font:14px/1.5 Inter, system-ui, sans-serif; }
+.mono { font:500 11px "JetBrains Mono", monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--soft); }
+#map { position:fixed; inset:0; width:100%; height:100%; }
+/* halftone vignette behind the graph */
+body::before { content:""; position:fixed; inset:0; background:radial-gradient(circle, #ece5d61a 1px, transparent 1.4px) 0 0/8px 8px; mask:radial-gradient(ellipse at 60% 50%, #000 10%, transparent 70%); }
+.edge { fill:none; stroke:var(--line); stroke-width:1.5; transition:stroke .4s, opacity .4s; }
+.edge.dim, .node.dim { opacity:.22; }
+.edge.walk { stroke:var(--ember); stroke-width:2.5; stroke-dasharray:6 8; animation:march .6s linear infinite; }
+.node { cursor:pointer; transition:opacity .4s; }
+.node circle { fill:var(--card); stroke:var(--bone); stroke-width:1.5; transition:.35s; }
+.node text { fill:var(--bone); font:500 12px Inter; text-anchor:middle; pointer-events:none; }
+.node:hover circle, .node:focus circle { stroke:var(--ember); stroke-width:2.5; }
+.node.on circle { fill:var(--bone); } .node.on text.n { fill:var(--ink); }
+.node.pass circle { fill:var(--bone); stroke:var(--bone); }
+.node.gap circle { fill:url(#dots); stroke:var(--ember); stroke-width:3; }
+.node.gap .halo { animation:halo 1.8s ease-out infinite; }
+.halo { fill:none; stroke:var(--ember); stroke-width:2; opacity:0; transform-box:fill-box; transform-origin:center; }
+.node.scar .halo { opacity:.35; }
+.runner { fill:var(--ember); filter:drop-shadow(0 0 6px var(--ember)); }
+@keyframes march { to { stroke-dashoffset:-14; } }
+@keyframes halo { from { opacity:.9; transform:scale(1); } to { opacity:0; transform:scale(2.4); } }
+
+.top { position:fixed; z-index:3; left:22px; top:18px; right:22px; display:flex; align-items:center; gap:16px; }
+.word { font:400 32px/1 "Instrument Serif"; } .word i { color:var(--ember); }
+.sp { flex:1; }
+.btn { border:0; cursor:pointer; font:600 13px Inter; padding:10px 16px; border-radius:999px; background:var(--ember); color:var(--ink); box-shadow:0 0 0 0 var(--ember); transition:box-shadow .3s, transform .12s; }
+.btn:hover { box-shadow:0 0 24px -4px var(--ember); } .btn:active { transform:scale(.97); }
+.btn.ghost { background:transparent; color:var(--bone); box-shadow:inset 0 0 0 1px var(--line); }
+
+/* concept panel slides in from the right */
+.panel { position:fixed; z-index:4; right:22px; top:84px; bottom:22px; width:380px; background:#1b1e25ee; backdrop-filter:blur(12px); border-radius:20px; padding:24px;
+  box-shadow:inset 0 0 0 1px #ffffff12, 0 30px 60px -30px #000; transform:translateX(110%); transition:transform .7s cubic-bezier(.2,1.2,.4,1); overflow:auto; }
+.panel.in { transform:none; }
+.panel h2 { margin:6px 0 10px; font:400 40px/1 "Instrument Serif"; } .panel h2 i { color:var(--ember); }
+.panel p { color:#cfc8b8; }
+.eq { margin:16px 0; padding:16px; border-radius:12px; background:#ffffff0c; font:500 17px "JetBrains Mono"; text-align:center; color:var(--bone); }
+.cite { display:inline-flex; gap:6px; align-items:center; background:#ffffff10; color:var(--bone); border:0; border-radius:99px; padding:4px 10px 4px 5px; font:500 12px Inter; margin:0 6px 6px 0; cursor:pointer; }
+.cite b { background:var(--ember); color:var(--ink); border-radius:99px; padding:0 6px; }
+.list { margin:14px 0 0; padding:0; list-style:none; }
+.list li { display:flex; justify-content:space-between; padding:8px 0; border-top:1px solid #ffffff10; }
+.close { position:absolute; right:16px; top:16px; }
+
+/* gap toast, low left */
+.toast { position:fixed; z-index:5; left:22px; bottom:22px; width:360px; padding:20px 22px; border-radius:18px; background:var(--bone); color:var(--ink);
+  transform:translateY(150%); transition:transform .8s cubic-bezier(.2,1.5,.4,1); box-shadow:0 30px 60px -20px #000; }
+.toast.in { transform:none; }
+.toast h3 { margin:4px 0 8px; font:400 30px/1 "Instrument Serif"; } .toast h3 i { color:var(--ember); }
+.toast p { margin:0 0 12px; font-size:13px; color:#4a463e; }
+.toast .btn.ghost { color:var(--ink); box-shadow:inset 0 0 0 1px #0003; }
+
+/* text outline, the accessible alternative */
+.outline { position:fixed; z-index:4; left:22px; top:84px; width:300px; max-height:calc(100% - 110px); overflow:auto; background:#1b1e25ee; border-radius:16px; padding:16px 18px; display:none; }
+.outline.in { display:block; }
+.outline ol { margin:6px 0 0; padding-left:20px; } .outline li { padding:3px 0; } .outline li button { all:unset; cursor:pointer; } .outline li button:focus { outline:2px solid var(--ember); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<svg id="map" role="img" aria-label="Prerequisite map of Calculus I">
+  <defs><pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#1d2027"/><circle cx="2.5" cy="2.5" r="1.3" fill="#ff6a2b"/></pattern></defs>
+  <g id="cam"><g id="edges"></g><g id="nodes"></g><circle class="runner" id="runner" r="0"/></g>
+</svg>
+
+<div class="top">
+  <div class="word">Mind<i>ster</i></div>
+  <span class="mono">Calculus I · 13 of 25 concepts shown</span>
+  <div class="sp"></div>
+  <button class="btn ghost" id="outlineBtn">Text outline</button>
+  <button class="btn ghost" id="reset">Whole map</button>
+  <button class="btn" id="trace">Test me on (3x+1)²</button>
+</div>
+
+<aside class="outline" id="outline"><div class="mono">Study order</div><ol id="ol"></ol></aside>
+
+<aside class="panel" id="panel" aria-live="polite">
+  <button class="btn ghost close" id="close" style="padding:6px 12px">Close</button>
+  <div class="mono" id="pmeta">concept</div>
+  <h2 id="ptitle"></h2>
+  <p id="pbody"></p>
+  <div class="eq" id="peq"></div>
+  <div id="pcite"></div>
+  <ul class="list" id="preq"></ul>
+</aside>
+
+<aside class="toast" id="toast">
+  <span class="mono" style="color:var(--ember)">Candidate gap · marked on your map</span>
+  <h3>Chain <i>rule</i></h3>
+  <p>Composite functions ✓ and Power rule ✓, then (3x+1)² → 2(3x+1): the inner ×3 went missing. This suggests, but does not prove, a gap.</p>
+  <div style="display:flex; gap:8px"><button class="btn">Save gap</button><button class="btn ghost" id="openGap">Study it</button></div>
+</aside>
+
+<script>
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = s => document.querySelector(s), NS = "http://www.w3.org/2000/svg";
+const wait = ms => new Promise(r => setTimeout(r, reduced ? 0 : ms));
+// layer = depth in the prerequisite graph
+const N = {
+  fn:{ n:"Functions", l:0, r:0 }, lim:{ n:"Limits", l:1, r:-1 }, cont:{ n:"Continuity", l:2, r:-1.6 }, comp:{ n:"Composite functions", l:1, r:1 },
+  def:{ n:"Derivative definition", l:2, r:-.3 }, pow:{ n:"Power rule", l:3, r:-1 }, sum:{ n:"Sum rule", l:3, r:.2 }, prod:{ n:"Product rule", l:4, r:-1.6 },
+  quot:{ n:"Quotient rule", l:5, r:-1.6 }, chain:{ n:"Chain rule", l:4, r:.6 }, impl:{ n:"Implicit differentiation", l:5, r:.6 }, exp:{ n:"Exponential derivatives", l:5, r:1.8 }, log:{ n:"Logarithm derivatives", l:6, r:1.2 },
+};
+const E = [["fn","lim"],["fn","comp"],["lim","cont"],["lim","def"],["def","pow"],["def","sum"],["pow","prod"],["sum","prod"],["prod","quot"],["pow","chain"],["comp","chain"],["chain","impl"],["chain","exp"],["exp","log"],["impl","log"]];
+const INFO = {
+  chain:["The chain rule differentiates a composite function: differentiate the outer, keep the inner, multiply by the inner derivative.","d/dx f(g(x)) = f′(g(x))·g′(x)",[14,19]],
+  pow:["For any real n, the derivative of xⁿ is n·xⁿ⁻¹.","d/dx xⁿ = n·xⁿ⁻¹",[8]],
+  comp:["A composite f(g(x)) applies g first, then f.","(f∘g)(x) = f(g(x))",[11]],
+};
+const X = l => 160 + l * 190, Y = r => 420 + r * 150;
+for (const k in N) { N[k].x = X(N[k].l); N[k].y = Y(N[k].r); }
+
+const eg = $("#edges"), ng = $("#nodes");
+for (const [a, b] of E) {
+  const p = document.createElementNS(NS, "path"), A = N[a], B = N[b], mx = (A.x + B.x) / 2;
+  p.setAttribute("d", `M${A.x},${A.y} C${mx},${A.y} ${mx},${B.y} ${B.x},${B.y}`); p.setAttribute("class", "edge"); p.id = `e-${a}-${b}`; eg.appendChild(p);
+}
+for (const k in N) {
+  const g = document.createElementNS(NS, "g"); g.setAttribute("class", "node"); g.id = "n-" + k; g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); g.setAttribute("aria-label", N[k].n);
+  g.innerHTML = `<circle class="halo" cx="${N[k].x}" cy="${N[k].y}" r="22"/><circle cx="${N[k].x}" cy="${N[k].y}" r="22"/><text class="n" x="${N[k].x}" y="${N[k].y + 4}">${N[k].n.split(" ").map(w => w[0]).join("").toUpperCase()}</text><text x="${N[k].x}" y="${N[k].y + 42}">${N[k].n}</text>`;
+  g.onclick = () => open(k); g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(k); } };
+  ng.appendChild(g);
+}
+$("#ol").innerHTML = Object.keys(N).sort((a, b) => N[a].l - N[b].l).map(k => `<li><button data-k="${k}">${N[k].n}</button></li>`).join("");
+$("#ol").onclick = e => { const k = e.target.dataset.k; if (k) open(k); };
+
+// camera: the group transform glides toward a target
+const cam = { x:0, y:0, z:1 }, tgt = { x:0, y:0, z:1 };
+function frameAll() { const w = innerWidth, h = innerHeight, z = Math.min(w / 1500, h / 820); tgt.z = z; tgt.x = (w - 1460 * z) / 2; tgt.y = (h - 820 * z) / 2 + 30; }
+function frameOn(k, z = 1.5, offset = -200) { tgt.z = z; tgt.x = innerWidth / 2 + offset - N[k].x * z; tgt.y = innerHeight / 2 - N[k].y * z; }
+(function loop() { const s = reduced ? 1 : .09; for (const a of ["x","y","z"]) cam[a] += (tgt[a] - cam[a]) * s;
+  $("#cam").setAttribute("transform", `translate(${cam.x},${cam.y}) scale(${cam.z})`); requestAnimationFrame(loop); })();
+frameAll(); Object.assign(cam, tgt, { z:tgt.z * .6 });
+
+// ancestors of a concept, for dimming everything else
+const ancestors = k => { const s = new Set([k]), st = [k]; while (st.length) { const c = st.pop(); for (const [a, b] of E) if (b === c && !s.has(a)) { s.add(a); st.push(a); } } return s; };
+function highlight(set) {
+  document.querySelectorAll(".node").forEach(n => n.classList.toggle("dim", set && !set.has(n.id.slice(2))));
+  document.querySelectorAll(".edge").forEach(e => { const [, a, b] = e.id.split("-"); e.classList.toggle("dim", set && !(set.has(a) && set.has(b))); });
+}
+function open(k) {
+  document.querySelectorAll(".node.on").forEach(n => n.classList.remove("on")); $("#n-" + k).classList.add("on");
+  highlight(ancestors(k)); frameOn(k);
+  const [body, eq, pages] = INFO[k] || ["Notes for this concept appear here, drawn from your PDFs.", "…", [3]];
+  $("#pmeta").textContent = `concept · depth ${N[k].l}`; $("#ptitle").innerHTML = N[k].n.replace(/(\w+)$/, "<i>$1</i>");
+  $("#pbody").textContent = body; $("#peq").textContent = eq;
+  $("#pcite").innerHTML = pages.map(p => `<button class="cite"><b>p${p}</b>open page</button>`).join("");
+  $("#preq").innerHTML = '<li class="mono">Rests on</li>' + E.filter(([, b]) => b === k).map(([a]) => `<li><span>${N[a].n}</span><span class="mono">${$("#n-" + a).classList.contains("pass") ? "checked ✓" : ""}</span></li>`).join("");
+  $("#panel").classList.add("in");
+}
+$("#close").onclick = $("#reset").onclick = () => { $("#panel").classList.remove("in"); highlight(null); document.querySelectorAll(".node.on").forEach(n => n.classList.remove("on")); frameAll(); };
+$("#outlineBtn").onclick = () => $("#outline").classList.toggle("in");
+$("#openGap").onclick = () => { $("#toast").classList.remove("in"); open("chain"); };
+
+// the trace walks the edges: a glowing runner travels each one
+async function run(path) {
+  const r = $("#runner"), len = path.getTotalLength(), t0 = performance.now(), dur = reduced ? 1 : 900;
+  path.classList.add("walk"); r.setAttribute("r", 6);
+  await new Promise(done => (function step(now) { const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+    const p = path.getPointAtLength(e * len); r.setAttribute("cx", p.x); r.setAttribute("cy", p.y); t < 1 ? requestAnimationFrame(step) : done(); })(t0));
+  r.setAttribute("r", 0);
+}
+$("#trace").onclick = async () => {
+  $("#panel").classList.remove("in"); $("#toast").classList.remove("in");
+  document.querySelectorAll(".node").forEach(n => n.classList.remove("pass", "gap", "on")); document.querySelectorAll(".edge").forEach(e => e.classList.remove("walk"));
+  highlight(new Set(["comp","pow","chain","fn","def","lim"])); tgt.z = 1.15; tgt.x = innerWidth / 2 - N.pow.x * 1.15; tgt.y = innerHeight / 2 - 420 * 1.15;
+  await wait(700);
+  $("#n-comp").classList.add("pass"); await wait(500);
+  $("#n-pow").classList.add("pass"); await wait(400);
+  await Promise.all([run($("#e-comp-chain")), run($("#e-pow-chain"))]);
+  $("#n-chain").classList.add("gap", "scar"); await wait(500);
+  frameOn("chain", 1.6, 120); $("#toast").classList.add("in");
+};
+addEventListener("resize", frameAll);
+</script>
+</body>
+</html>
